@@ -4,7 +4,7 @@ MR.Hard = function (game, scene, qs) {
   var st = this.st = ST.create(scene, { base: scene.meta.env ? 1.12 : 1.7, area: [-6.1, 6.1, -5.8, 5.6], flags: [] }); st.floor = 5.95; st.rain = .4; st.dk = scene.meta.env ? .36 : .8; st.pk = scene.meta.env ? .20 : 1;
   var sh = { x: 0, y: -4.4, dx: 1, dy: 0, k: 0, on: false, w: 0, sz: SM.K.sz }, s2 = { x: 0, y: 4.4, dx: -1, dy: 0, k: 0, on: false, w: 0, sz: SM.K.sz }; st.shields = [sh, s2];
   var turns = []; qs.forEach(function (q, i) { q.criteria.forEach(function (c, j) { turns.push({ q: q, qi: i, c: j, text: c, first: j === 0, last: j === q.criteria.length - 1 }); }); });
-  var idx = 0, phase = '', pt = 0, S = null, dl = null, pend = null, tab = { q: '', a: 0, s: 0 }, slow = 0, cast = null, gate = this.gate = new MR.Gate(game, { y: .60, name: 'هبوب العاصفة بعد:', text: 'اقرأ المعيار والعبارات قبل أن تهب العاصفة' }), order = 0, hintA = 0, hint = '', beam = 0, bk = 0, bolt = 5, lens = .8, twin = 0, lampsOf = -1;
+  var idx = 0, phase = '', pt = 0, S = null, dl = null, pend = null, tab = { q: '', a: 0, s: 0 }, slow = 0, cast = null, gate = this.gate = new MR.Gate(game, { y: .60, text: 'اقرأ المعيار والعبارات، ثم اضغط الزر', soon: 'العاصفة قادمة' }), order = 0, hintA = 0, hint = '', beam = 0, bk = 0, bolt = 5, lens = .8, twin = 0, lampsOf = -1;
   this.hud = true; this.count = turns.length; this.index = function () { return idx; }; this.score = { sum: 0, total: 0, rescue: 0, twin: 0, right: [], review: [], g: [] }; this.vig = scene.meta.env ? .55 : .95;
   function set(p) { phase = self.phase = p; pt = 0; }
   function plan(i) { var q = qs[i]; cast = SM.cast(q.items, q.criteria.length, SP.length); return SM.dealer(SP, cast, q.criteria.length, Math.random); }
@@ -43,6 +43,7 @@ MR.Hard = function (game, scene, qs) {
     st.rain += ((storm ? 1 : .45) - st.rain) * Math.min(1, dt * .8); AU.V.rain = st.rain * .8; AU.V.sea = .8; AU.V.wind = storm ? .55 + .4 * Math.max.apply(null, S.L.map(function (m) { return m.raw || 0; })) : .22; AU.V.pan = storm ? Math.cos(SM.front(S)) * .8 : 0; AU.V.flame = 0;
     lens += ((phase === 'beam' ? 1.25 : .85) - lens) * Math.min(1, dt * 3); scene.win[0] = lens * (1 + .04 * Math.sin(st.t * 2.2)); hintA += ((hint ? 1 : 0) - hintA) * Math.min(1, real * 6); if (hint) self._h = hint; L.forEach(function (l) { var c = S && (phase === 'storm' || phase === 'calm') && SM.cover(S, sh, l.x, l.y) > .5 ? 1 : 0; l.cv = (l.cv || 0) + (c - (l.cv || 0)) * Math.min(1, dt * 12); }); ST.update(st, dt);
   };
+  this.press = function () { if (phase === 'calm' || phase === 'beam') gate.press(); };
   this.idle = function (dt) { st.rain = Math.max(.2, st.rain - dt * .3); AU.V.wind *= .97; AU.V.rain *= .98; beam += dt * .5; ST.update(st, dt); };
   this.pointer = function (x, y, on) { var P = SC.unproject(scene, x, y - (game.touch ? 44 * UI.u : 0), .95), r = Math.hypot(P[0], P[1]); if (r > 5.6) { P[0] *= 5.6 / r; P[1] *= 5.6 / r; } if (r < 1.6) { P[0] *= 1.6 / (r || 1); P[1] *= 1.6 / (r || 1); } sh.x = P[0]; sh.y = P[1]; sh.on = on && (phase === 'storm' || phase === 'calm'); };
   this.key = function (dx, dy) { // يمين ويسار حول الحلقة

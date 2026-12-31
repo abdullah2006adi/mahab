@@ -1,4 +1,4 @@
-/* مهبّ الريح: أدوات الرسم على كرت الشاشة (WebGL1) */
+/* صراع الرياح: أدوات الرسم على كرت الشاشة (WebGL1) */
 var MR = window.MR = window.MR || {};
 MR.GL = (function () {
   var gl, quad, cur = null;

@@ -3,7 +3,7 @@ MR.Medium = function (game, scene, qs) {
   var ST = MR.Stage, WD = MR.Wind, SC = MR.Scene, UI = MR.UI, AU = MR.Audio, SP = scene.meta.spots, FX = MR.FX, SR = MR.Spread, self = this;
   var st = this.st = ST.create(scene, { base: scene.meta.env ? 1.2 : 1.25, area: [-8.4, 8.4, -5.2, 4.6], flags: scene.meta.env ? [] : [{ p: [-2.70, 5.30, 2.35], h: 1.15, l: 1.5, w: .5, c: [.92, .30, .16] }, { p: [3.25, 4.12, 2.65], h: 1.15, l: 1.5, w: .5, c: [.92, .30, .16] }] });
   var sh = { x: 0, y: -1.2, dx: 1, dy: 0, k: 0, on: false, w: 0, sz: SR.K.sz }; st.shields = [sh]; st.dk = .5;
-  var idx = 0, phase = '', pt = 0, S = null, dl = null, tab = { q: '', a: 0, s: 0 }, slow = 0, pw = 0, order = 0, hintA = 0, hint = '', LIM = 60, cast = null, gate = this.gate = new MR.Gate(game, { text: 'اقرأ الموقف والعبارات قبل أن تهب الريح' }), hold = 0, twin = 0, tips = 0, pend = null, winK = 0;
+  var idx = 0, phase = '', pt = 0, S = null, dl = null, tab = { q: '', a: 0, s: 0 }, slow = 0, pw = 0, order = 0, hintA = 0, hint = '', LIM = 60, cast = null, gate = this.gate = new MR.Gate(game, { text: 'اقرأ الموقف والعبارات، ثم اضغط الزر' }), hold = 0, twin = 0, tips = 0, pend = null, winK = 0;
   this.hud = true; if (scene.meta.env) this.vig = .42; this.count = qs.length; this.index = function () { return idx; }; this.score = { sum: 0, total: 0, rescue: 0, twin: 0, right: [], review: [], g: [] };
   function set(p) { phase = self.phase = p; pt = 0; }
   /* توزيع القناديل يُحسب محاولة واحدة في كل إطار، فلا تتوقف الحركة */
@@ -49,6 +49,7 @@ MR.Medium = function (game, scene, qs) {
     var sc = self.score, g = [0, 0]; S.L.forEach(function (m) { var l = m.v; if (m.src) return; g[1]++; sc.total++; var v = m.ok ? (m.lit ? 1 : 0) : m.lit ? 0 : l.bad ? .5 : 1; sc.sum += v; g[0] += v; if (v === 1) sc.right.push(l.t); else sc.review.push([l.t, l.why, l.ok]); if (l.why) { l.note = l.why; l.noteCol = l.ok ? '#ffe2ae' : '#ffc6a3'; l.nt = 0; } }); sc.g[idx] = g; set('after'); AU.play(g[0] === g[1] ? 'win' : 'good', 0, 2); if (idx + 1 < qs.length) { dl = null; pend = plan(idx + 1); }
     if (g[0] === g[1]) S.L.forEach(function (m) { if (m.lit) ST.sparks(st, m.x, m.y, st.wick + .3, 14, 1.2); });
   }
+  this.press = function () { if (phase === 'calm') gate.press(); };
   this.idle = function (dt) { pw *= .97; ST.update(st, dt); };
   this.pointer = function (x, y, on) { var P = SC.unproject(scene, x, y - (game.touch ? 44 * UI.u : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && (phase === 'wind' || phase === 'calm'); };
   this.key = function (dx, dy) {

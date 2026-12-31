@@ -70,6 +70,7 @@ MR.Easy = function (game, scene, qs) {
     st.lamps.forEach(function (l) { var c = (phase === 'calm' || phase === 'gust') && cover(l) > .5 ? 1 : 0; l.cv = (l.cv || 0) + (c - (l.cv || 0)) * Math.min(1, dt * 12); }); ST.update(st, dt);
   };
   function cover(l) { return sh.on ? WD.shelter(sh.x, sh.y, g.dx, g.dy, l.x, l.y, SZ) : 0; }
+  this.press = function () { if (phase === 'calm') gate.press(); };
   function reviveStep(em, dt) {
     var best = null, bd = 58 * UI.u; em.forEach(function (l) { var d = Math.hypot(game.px - l.sx / scale(), game.py - l.sy / scale()); if (d < bd) { bd = d; best = l; } });
     if (best && (game.down || !game.touch)) { best.rv = (best.rv || 0) + dt; pt = Math.min(pt, 5); if (best.rv > 1.1) { best.out = false; best.h = .7; best.ember = 0; best.lit = true; self.score.sum += .5; AU.play('ignite', best.x / 6); ST.sparks(st, best.x, best.y, st.wick + .2, 12, .9); if (!em.filter(function (l) { return l !== best; }).length) pt = Math.max(pt, 5.9); } }

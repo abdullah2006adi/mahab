@@ -56,7 +56,7 @@ MR.Game = function (glc, uic) {
   this.key = function (k, on) {
     var D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }; if (on && D[k] && self.cur && self.cur.key) { self.touch = false; self.kb = true; AU.start(); self.cur.key(D[k][0], D[k][1]); return true; }
     if (on && (k === 'Escape' || k === 'p' || k === 'P' || k === 'ح')) { self.pause(!self.paused); return true; }
-    if (on && (k === ' ' || k === 'Enter')) { var c = self.hot.filter(function (h) { return /^(start|r0|p0|lveasy)$/.test(h.id); })[0]; if (c) { AU.start(); AU.play('tap'); c.fn(); return true; } if (self.cur && self.cur.press && !self.paused && !self.fadeTo) self.cur.press(); }
+    if (on && (k === ' ' || k === 'Enter')) { var c = self.hot.filter(function (h) { return /^(start|go|r0|p0|lveasy)$/.test(h.id); })[0]; if (c) { AU.start(); AU.play('tap'); c.fn(); return true; } if (self.cur && self.cur.press && !self.paused && !self.fadeTo) self.cur.press(); }
     if (k === ' ' || k === 'Enter') { AU.start(); self.down = on; return true; } return false;
   };
   this.levelDone = function (lv) { };

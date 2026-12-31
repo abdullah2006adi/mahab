@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <script src="grade.js"></script>
-<title>مهبّ الريح</title>
+<title>صراع الرياح</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="لعبة ختام درس التربية الإسلامية: استر الصحيح، واترك الخطأ للريح">
 <meta name="theme-color" content="#05070f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon.ico?v=c49ff872" sizes="48x48">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=c49ff872">
-<link rel="apple-touch-icon" href="icons/apple-180.png?v=c49ff872">
+<link rel="icon" href="icons/favicon.ico?v=f2d6ba74" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=f2d6ba74">
+<link rel="apple-touch-icon" href="icons/apple-180.png?v=f2d6ba74">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="مهبّ الريح">
-<link rel="stylesheet" href="css/game.css?v=c49ff872">
+<meta name="apple-mobile-web-app-title" content="صراع الرياح">
+<link rel="stylesheet" href="css/game.css?v=f2d6ba74">
 </head>
 <body>
 <canvas id="gl"></canvas>
-<canvas id="ui" role="application" aria-label="لعبة مهبّ الريح" tabindex="0"></canvas>
-<div id="load"><div class="in"><div class="flame"><i></i></div><h1>مهبّ الريح</h1><div class="track"><div id="bar"></div></div><p id="msg">تُضاء القناديل</p></div></div>
+<canvas id="ui" role="application" aria-label="لعبة صراع الرياح" tabindex="0"></canvas>
+<div id="load"><div class="in"><div class="flame"><i></i></div><h1>صراع الرياح</h1><div class="track"><div id="bar"></div></div><p id="msg">تُضاء القناديل</p></div></div>
 <div id="edit" hidden><div class="sheet" role="dialog" aria-label="تعديل الأسئلة">
 <header><h2>أسئلة الدرس</h2><p>اكتب أسئلتك هنا كما في المثال، ثم اضغط «احفظ والعب». لا تحتاج إلى تعديل أي كود.</p></header>
 <div class="cols"><textarea id="qtext" spellcheck="false" dir="rtl" aria-label="نص الأسئلة"></textarea>
@@ -30,30 +30,30 @@
 <footer><button id="qsave" class="main">احفظ والعب</button><button id="qfile">نزّل نسخة من اللعبة بأسئلتي</button><button id="qcopy">انسخ النص</button><button id="qorig">أعد الأسئلة الأصلية</button><button id="qclose">إغلاق</button><span id="qmsg" role="status"></span></footer>
 </div></div>
 <div id="turn"><div>أدر الجهاز بالعرض لتتسع البلدة</div></div>
-<script>window.MR = { VER: "c49ff872" };</script>
-<script src="js/platform.js?v=c49ff872"></script>
-<script src="js/gl.js?v=c49ff872"></script>
-<script src="js/scene.js?v=c49ff872"></script>
-<script src="js/wind.js?v=c49ff872"></script>
-<script src="js/fx.js?v=c49ff872"></script>
-<script src="js/audio.js?v=c49ff872"></script>
-<script src="js/content.js?v=c49ff872"></script>
-<script src="js/ui.js?v=c49ff872"></script>
-<script src="js/stage.js?v=c49ff872"></script>
-<script src="js/gate.js?v=c49ff872"></script>
-<script src="js/easy.js?v=c49ff872"></script>
-<script src="js/spread.js?v=c49ff872"></script>
-<script src="js/medium.js?v=c49ff872"></script>
-<script src="js/storm.js?v=c49ff872"></script>
-<script src="js/hard.js?v=c49ff872"></script>
-<script src="js/opening.js?v=c49ff872"></script>
-<script src="js/city.js?v=c49ff872"></script>
-<script src="js/result.js?v=c49ff872"></script>
-<script src="js/scenes.js?v=c49ff872"></script>
+<script>window.MR = { VER: "f2d6ba74" };</script>
+<script src="js/platform.js?v=f2d6ba74"></script>
+<script src="js/gl.js?v=f2d6ba74"></script>
+<script src="js/scene.js?v=f2d6ba74"></script>
+<script src="js/wind.js?v=f2d6ba74"></script>
+<script src="js/fx.js?v=f2d6ba74"></script>
+<script src="js/audio.js?v=f2d6ba74"></script>
+<script src="js/content.js?v=f2d6ba74"></script>
+<script src="js/ui.js?v=f2d6ba74"></script>
+<script src="js/stage.js?v=f2d6ba74"></script>
+<script src="js/gate.js?v=f2d6ba74"></script>
+<script src="js/easy.js?v=f2d6ba74"></script>
+<script src="js/spread.js?v=f2d6ba74"></script>
+<script src="js/medium.js?v=f2d6ba74"></script>
+<script src="js/storm.js?v=f2d6ba74"></script>
+<script src="js/hard.js?v=f2d6ba74"></script>
+<script src="js/opening.js?v=f2d6ba74"></script>
+<script src="js/city.js?v=f2d6ba74"></script>
+<script src="js/result.js?v=f2d6ba74"></script>
+<script src="js/scenes.js?v=f2d6ba74"></script>
 <script src="questions.js"></script>
-<script src="js/game.js?v=c49ff872"></script>
-<script src="js/flow.js?v=c49ff872"></script>
-<script src="js/teacher.js?v=c49ff872"></script>
-<script src="js/main.js?v=c49ff872"></script>
+<script src="js/game.js?v=f2d6ba74"></script>
+<script src="js/flow.js?v=f2d6ba74"></script>
+<script src="js/teacher.js?v=f2d6ba74"></script>
+<script src="js/main.js?v=f2d6ba74"></script>
 </body>
 </html>
