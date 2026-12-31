@@ -1,6 +1,6 @@
 /* ترتيب الشاشات: الافتتاح، ثم البلدة، ثم المستويات، ثم النتيجة والفجر */
 MR.Flow = function (game) {
-  var P = MR.platform.store, self = this, C = null, cur = null, key = '';
+  var P = MR.platform.store, self = this, C = null, cur = null, key = '', taught = !!P.get('seen'); // taught: عرف اللاعب اللعبة، ويبقى في الذاكرة ولو منع المتصفح الحفظ
   var LV = this.levels = {
     easy: { scene: 'court', mark: 'court', name: 'الفناء', kind: 'سهل', hint: 'استر أو اترك', make: function () { return MR.Easy; }, good: 'عرفتَ ما تستر وما تترك' },
     medium: { scene: 'roof', mark: 'roof', name: 'الأسطح', kind: 'متوسط', hint: 'وجّه الشعلة', make: function () { return MR.Medium; }, good: 'سار النور إلى حيث أردتَ' },
@@ -20,7 +20,7 @@ MR.Flow = function (game) {
     return game.scene('court', prog).then(function (S) { opening(S); });
   };
   /* الافتتاح، ثم اختيار المستوى دائمًا. ودرس الشعلة يسبق السهل في المرة الأولى، ويُفتح من «كيف ألعب؟» متى شاء */
-  function opening(S, lesson) { cur = lesson ? 'easy' : null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: !!MR.SCENES.city, lesson: lesson === true, tools: true, start: self.city, done: function (hero) { P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; if (MR.SCENES.city) game.scene('city').catch(function () { }); }
+  function opening(S, lesson) { cur = lesson ? 'easy' : null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: !!MR.SCENES.city, lesson: lesson === true, tools: true, start: self.city, done: function (hero) { taught = true; P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; if (MR.SCENES.city) game.scene('city').catch(function () { }); }
   this.opening = function () { game.go(function () { wait(game.scene('court')).then(function (S) { opening(S); }); }); };
   function wait(p) { game.loading = true; return p.then(function (S) { game.loading = false; return S; }, function (e) { game.loading = false; game.fail = true; throw e; }); }
   /* شاشة اختيار المستوى */
@@ -28,7 +28,7 @@ MR.Flow = function (game) {
   /* يبدأ مستوى؛ hero شعلة قادمة من الافتتاح فلا يحتاج إلى انتقال معتم */
   this.play = function (k, hero) {
     cur = k; if (hero) { begin(game.cur.st.S, hero); return; }
-    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { if (cur !== k) return; if (k === 'easy' && !P.get('seen')) { opening(S, true); return; } begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
+    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { if (cur !== k) return; if (k === 'easy' && !taught) { opening(S, true); return; } begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
   };
   function begin(S, hero) { var lv = new (LV[cur].make())(game, S, C[cur]); lv.name = LV[cur].name; game.cur = lv; lv.start(hero); }
   function done(lv) {
