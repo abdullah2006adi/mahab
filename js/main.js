@@ -23,6 +23,7 @@
     uic.addEventListener('contextmenu', function (e) { e.preventDefault(); }); uic.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
     // مفتاح G بموضعه على اللوحة لا بحرفه، فيعمل والكتابة على العربية
     window.addEventListener('keydown', function (e) { if ((e.code ? e.code === 'KeyG' : /^[gGل]$/.test(e.key)) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!game.modal && !e.repeat && window.GRADE) { window.GRADE.on = !window.GRADE.on; e.preventDefault(); } return; } if (!game.modal && !e.repeat && game.key(e.key, true)) e.preventDefault(); }); window.addEventListener('keyup', function (e) { game.key(e.key, false); });
+    document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) game.unfull(); });
     window.addEventListener('resize', size); document.addEventListener('visibilitychange', function () { if (document.hidden) { game.pause(true); if (MR.Audio.ctx) MR.Audio.ctx.suspend(); } else if (MR.Audio.ctx) MR.Audio.ctx.resume(); last = performance.now(); });
     glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fail('توقف الرسم في المتصفح. أعد تحميل الصفحة للمتابعة.'); });
   }

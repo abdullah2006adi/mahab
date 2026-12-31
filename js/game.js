@@ -16,7 +16,7 @@ MR.Game = function (glc, uic) {
   this.update = function (dt) {
     dt = Math.min(dt, 1 / 20); self.time += dt; self.fade += (self.fadeTo > self.fade ? 1 : -1) * Math.min(Math.abs(self.fadeTo - self.fade), dt * 2.6);
     if (after && self.fade >= .999) { var f = after; after = null; f(); }
-    if (self.cur && !self.paused && self.cur.update) { SC.fit(self.cur.st.S, W, H); var n = dt > 1 / 45 ? 2 : 1; for (var i = 0; i < n; i++) self.cur.update(dt / n); }
+    if (self.cur && !self.paused && !(self.modal && self.cur.hud) && self.cur.update) { SC.fit(self.cur.st.S, W, H); var n = dt > 1 / 45 ? 2 : 1; for (var i = 0; i < n; i++) self.cur.update(dt / n); }
     AU.update(dt);
   };
   this.draw = function () {
@@ -37,6 +37,8 @@ MR.Game = function (glc, uic) {
   };
   this.sound = sound; this.canFull = !!(typeof document !== 'undefined' && document.documentElement && document.documentElement.requestFullscreen && document.fullscreenEnabled);
   this.full = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { }); } catch (e) { } };
+  /* في ملء الشاشة يأخذ المتصفح مفتاح Esc لنفسه، فنعرف الخروج من ملء الشاشة ونفتح القائمة معه */
+  this.unfull = function () { if (!self.modal) self.pause(true); };
   function sound() { AU.mute(AU.on); MR.platform.store.set('mute', !AU.on); }
   function pip(cx, cy, r, v, now) {
     var x = UI.x; x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = 'rgba(8,10,20,.72)'; x.fill(); if (v > 0) { x.shadowColor = '#ff9d2e'; x.shadowBlur = r * 2.2 * v * UI.dpr; var g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(255,244,205,' + v + ')'); g.addColorStop(.6, 'rgba(255,176,64,' + v + ')'); g.addColorStop(1, 'rgba(230,110,20,' + v * .85 + ')'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * .86, 0, 7); x.fill(); x.shadowColor = 'transparent'; }
@@ -54,7 +56,7 @@ MR.Game = function (glc, uic) {
   this.key = function (k, on) {
     var D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }; if (on && D[k] && self.cur && self.cur.key) { self.touch = false; self.kb = true; AU.start(); self.cur.key(D[k][0], D[k][1]); return true; }
     if (on && (k === 'Escape' || k === 'p' || k === 'P' || k === 'ح')) { self.pause(!self.paused); return true; }
-    if (on && (k === ' ' || k === 'Enter')) { var c = self.hot.filter(function (h) { return /^(start|go|r0|p0|lveasy)$/.test(h.id); })[0]; if (c) { AU.start(); AU.play('tap'); c.fn(); return true; } if (self.cur && self.cur.press && !self.paused && !self.fadeTo) self.cur.press(); }
+    if (on && (k === ' ' || k === 'Enter')) { var c = self.hot.filter(function (h) { return /^(start|r0|p0|lveasy)$/.test(h.id); })[0]; if (c) { AU.start(); AU.play('tap'); c.fn(); return true; } if (self.cur && self.cur.press && !self.paused && !self.fadeTo) self.cur.press(); }
     if (k === ' ' || k === 'Enter') { AU.start(); self.down = on; return true; } return false;
   };
   this.levelDone = function (lv) { };

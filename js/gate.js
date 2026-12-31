@@ -1,22 +1,28 @@
-/* بداية الريح في كل المستويات: زر ظاهر، ونقرة في أي مكان مهما قصرت، ثم عدّ تنازلي ترى فيه من أين تأتي */
+/* كم ثانية تُعدّ قبل كل هبّة. رقم واحد للمستويات الثلاثة */
+MR.COUNT = 5;
+/* بداية الريح في كل المستويات: تُضاء القناديل، ثم يُعدّ تنازليًا أمام اللاعب، ثم تهب الريح وحدها بلا ضغط */
 MR.Gate = function (game, o) {
-  var UI = MR.UI, AU = MR.Audio, self = this, want = false, c = 0, st = 0, A = 0, t = 0, last = 9, side = null, lt = 0; o = o || {};
-  this.reset = function (from) { want = false; st = 0; t = 0; last = 9; side = from === undefined ? null : from; };
-  this.press = function () { if (st === 0 && !want) { want = true; AU.play('tap'); } };
-  /* can: اكتمل ظهور القناديل. يعيد true لحظة هبوب الريح */
+  var UI = MR.UI, AU = MR.Audio, st = 0, c = MR.COUNT, A = 0, t = 0, last = 0, side = null, lt = 0, LAST = 3; o = o || {}; // آخر ثلاث ثوانٍ يبدأ فيها النسيم والأسهم
+  this.reset = function (from) { st = 0; c = o.count || MR.COUNT; t = 0; last = 0; side = from === undefined ? null : from; };
+  /* can: اكتمل ظهور القناديل. يعيد true لحظة هبوب الريح. ولا يتقدم العدّ إلا حين يتقدم اللعب، فيقف مع الاستراحة ويكمل من رقمه */
   this.update = function (dt, can) {
-    t += dt; if (st === 0 && want && can) { st = 1; c = o.count || 3; } if (st === 1) { var n = Math.ceil(c); if (n !== last && n > 0) { last = n; AU.play('count', 0, 3 - n); } c -= dt; if (c <= 0) { st = 2; return true; } } return false;
+    t += dt; if (st === 0 && can) st = 1; if (st === 1) { var n = Math.ceil(c); if (n !== last && n > 0) { last = n; AU.play('count', 0, Math.max(0, 3 - n)); } c -= dt; if (c <= 0) { st = 2; return true; } } return false;
   };
-  this.k = function () { return st === 1 ? 1 - Math.max(0, c) / (o.count || 3) : st === 2 ? 1 : 0; };
-  this.counting = function () { return st === 1; };
+  this.k = function () { return st === 1 ? 1 - Math.min(LAST, Math.max(0, c)) / LAST : st === 2 ? 1 : 0; };
+  this.counting = function () { return st === 1 && c <= LAST; };
+  this.left = function () { return c; }; this.running = function () { return st === 1; };
   this.ui = function (show, text) {
-    var d = Math.min(.1, Math.max(0, game.time - lt)); lt = game.time; A += ((show && st < 1 ? 1 : 0) - A) * (1 - Math.exp(-d * 9)); var u = UI.u, W = UI.W, H = UI.H, x = UI.x, by = o.y ? H * o.y : H - 52 * u;
-    if (A > .02) { var k = want ? 1 : 1 + .025 * Math.sin(t * 4); UI.cta('go', want && st === 0 ? 'تُضاء القناديل' : o.go || 'أطلق الريح', W / 2, by, 236 * u * k, self.press, A, want); UI.tag(text || o.text || 'اقرأ العبارات أولًا، ثم انقر لتهب الريح', W / 2, by - 60 * u, A * (want ? .4 : 1), '#ffe9c4', 19); }
+    var d = Math.min(.1, Math.max(0, game.time - lt)); lt = game.time; A += ((show && st < 2 ? 1 : 0) - A) * (1 - Math.exp(-d * 9)); var u = UI.u, W = UI.W, H = UI.H, cy = o.y ? H * o.y : H - 50 * u;
     if (side !== null && st < 2) arrow(side, .6 + .4 * (st === 1 ? 1 : 0));
-    if (st === 1) { // العدّ في مكان الزر نفسه، حيث تنظر العين
-      var f = c - Math.floor(c), n = Math.ceil(c), z = 1 + .5 * Math.pow(f, 5), r = 50 * u, cy = o.y ? H * o.y : H - 62 * u; x.save(); x.fillStyle = 'rgba(7,10,22,.72)'; x.beginPath(); x.arc(W / 2, cy, r, 0, 7); x.fill(); x.lineWidth = 6 * u; x.lineCap = 'round'; x.strokeStyle = 'rgba(200,225,255,.25)'; x.beginPath(); x.arc(W / 2, cy, r, 0, 7); x.stroke(); x.strokeStyle = '#d8e9ff'; x.shadowColor = '#6fb0ff'; x.shadowBlur = 16 * u * UI.dpr; x.beginPath(); x.arc(W / 2, cy, r, -Math.PI / 2, -Math.PI / 2 + f * 6.283); x.stroke(); x.restore();
-      UI.text(String(n), W / 2, cy + 3 * u, 56 * u * z, '#ffffff', 't', 700, 1, 'rgba(60,130,255,.8)'); UI.tag(side === null ? o.soon || 'الريح قادمة' : side > 0 ? 'الريح قادمة من اليمين' : 'الريح قادمة من اليسار', W / 2, cy - r - 24 * u, 1, '#dcecff', 21);
-    }
+    if (A < .02) return; var near = st === 1 && c <= LAST, T = o.name || 'هبوب الرياح بعد:', E = 'ثانية', S = 25, a = UI.tagSize(T, S).w - 28 * u, b = UI.tagSize(E, S).w - 28 * u, r = 30 * u, gap = 13 * u, h = 82 * u, w = a + b + 2 * r + 2 * gap + 52 * u, R = W / 2 + w / 2 - 26 * u, x = UI.x;
+    UI.tag(near && side !== null ? side > 0 ? 'الريح قادمة من اليمين' : 'الريح قادمة من اليسار' : text || o.text || 'اقرأ العبارات قبل أن تهب الريح', W / 2, cy - 58 * u, A, near ? '#dcecff' : '#ffe9c4', 19);
+    UI.stamp('G' + T, W / 2, cy, w, h, 26 * u, A, 1, function () { // لوحة نحاسية تُقرأ ولا تُضغط
+      UI.shadow('rgba(0,0,0,.65)', 14, 5); var q = UI.slab('gate' + T, w, h, 0, function () { UI.nine(UI.img.label, -w / 2, -h / 2, w, h, 58, .46 * u); }); UI.x.drawImage(q, -w / 2, -h / 2, w, h); UI.flat();
+      UI.text(T, w / 2 - 26 * u - a / 2, 1 * u, S * u, '#ffe6bd', 'b', 600, 1); UI.text(E, -w / 2 + 26 * u + b / 2, 1 * u, S * u, '#ffe6bd', 'b', 600, 1);
+    });
+    var X = R - a - gap - r, n = Math.max(1, Math.ceil(c)), f = st === 1 ? c - Math.floor(c) : 1, z = 1 + .42 * Math.pow(f, 6) * (st === 1 ? 1 : 0); if (st === 2) { n = 0; f = 0; }
+    x.save(); x.globalAlpha = A; x.fillStyle = 'rgba(7,10,22,.80)'; x.beginPath(); x.arc(X, cy, r, 0, 7); x.fill(); x.lineWidth = 4 * u; x.lineCap = 'round'; x.strokeStyle = 'rgba(200,225,255,.22)'; x.beginPath(); x.arc(X, cy, r, 0, 7); x.stroke(); if (f > .01) { x.strokeStyle = near ? '#d8e9ff' : '#ffcf83'; x.shadowColor = near ? '#6fb0ff' : '#ff9d2e'; x.shadowBlur = 12 * u * UI.dpr; x.beginPath(); x.arc(X, cy, r, -Math.PI / 2, -Math.PI / 2 + f * 6.283); x.stroke(); } x.restore();
+    UI.text(String(n), X, cy + 5 * u, 43 * u * z, '#ffffff', 't', 700, A, near ? 'rgba(60,130,255,.85)' : 'rgba(255,150,40,.7)');
   };
   /* أسهم عند الجهة التي تأتي منها الريح */
   function arrow(s, a) {
