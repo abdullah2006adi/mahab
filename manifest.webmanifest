@@ -4,7 +4,7 @@
   "description": "لعبة ختام درس التربية الإسلامية: استر الصحيح، واترك الخطأ للريح",
   "lang": "ar",
   "dir": "rtl",
-  "id": "./",
+  "id": "/mahab/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
