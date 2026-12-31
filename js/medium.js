@@ -51,7 +51,7 @@ MR.Medium = function (game, scene, qs) {
   }
   this.press = function () { if (phase === 'calm') gate.press(); };
   this.idle = function (dt) { pw *= .97; ST.update(st, dt); };
-  this.pointer = function (x, y, on) { var P = SC.unproject(scene, x, y - (game.touch ? 44 * UI.u : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && (phase === 'wind' || phase === 'calm'); };
+  this.pointer = function (x, y, on) { var P = SC.unproject(scene, x, y - (game.touch ? UI.hand() : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && (phase === 'wind' || phase === 'calm'); };
   this.key = function (dx, dy) {
     var d = st.dir, b = null, bs = 1e9, cx = sh.x + d[0], cy = sh.y + d[1]; live().forEach(function (l) { var x = l.x - cx, y = l.y - cy, f = x * dx + y * dy; if (f < .35) return; var s = f + Math.abs(x * dy - y * dx) * 1.7; if (s < bs) { bs = s; b = l; } }); if (b) { sh.x = b.x - d[0]; sh.y = b.y - d[1]; sh.on = true; }
   };
@@ -67,7 +67,7 @@ MR.Medium = function (game, scene, qs) {
   this.draw = function (W, H) { if (phase !== 'wind' && phase !== 'calm') sh.on = false; ST.draw(st, W, H, {}); };
   this.ui = function () {
     ST.labels(st); var x = UI.x; if (S && phase === 'wind') S.L.forEach(function (m) { if (m.lit || m.g < .04) return; var l = m.v, P = SC.project(scene, l.x, l.y, st.wick + .12), r = 21 * UI.u; x.save(); x.lineCap = 'round'; x.lineWidth = 4 * UI.u; x.strokeStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.arc(P[0], P[1], r, 0, 7); x.stroke(); x.strokeStyle = 'rgba(255,190,90,.95)'; x.beginPath(); x.arc(P[0], P[1], r, -Math.PI / 2, -Math.PI / 2 + m.g * 6.283); x.stroke(); x.restore(); });
-    UI.tablet(tab.q, tab.board, tab.a, tab.s); gate.ui(phase === 'calm' && pt > .3, idx === 0 ? 'الريح تنقل الشعلة من قنديل إلى آخر، فافتح لها طريق الصواب' : ''); if (hintA > .02) UI.tag(self._h, UI.W / 2, UI.H - 34 * UI.u, hintA, '#ffe9c4', 19);
+    UI.tablet(tab.q, tab.board, tab.a, tab.s); gate.ui(phase === 'calm' && pt > .3, idx === 0 ? 'الريح تنقل الشعلة من قنديل إلى آخر، فافتح لها طريق الصواب' : ''); if (hintA > .02) UI.tag(self._h, UI.W / 2, UI.H - (UI.sm ? 27 : 34) * UI.u, hintA, '#ffe9c4', 19);
   };
   this.debug = function () { return { phase: phase, pt: pt, idx: idx, S: S, sh: sh, dl: dl }; };
 };

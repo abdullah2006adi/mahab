@@ -13,20 +13,37 @@ MR.City = function (game, S, o) {
   };
   this.paint = function (W, H, dim) { var k = dim ? 1 - .45 * dim : 1; ST.draw(st, W, H, { base: k }); self.dk = dim ? [.5, .5, 1.3, dim * .55] : null; };
   this.draw = function (W, H) { self.paint(W, H, 0); };
-  this.enter = function (k) { if (go) return; go = k; S.zoom = { x: spot[k][0], y: spot[k][1], k: 2.7, m: 0 }; F.play(k); };
+  this.enter = function (k) { if (go || t < .45) return; // ضغطة متكررة على «ابدأ» لا تفتح المستوى الذي ظهر تحت الإصبع
+    go = k; S.zoom = { x: spot[k][0], y: spot[k][1], k: 2.7, m: 0 }; F.play(k); };
   this.key = function () { };
   this.ui = function () {
-    if (!o.select) return; var u = UI.u, W = UI.W, H = UI.H, x = UI.x, c = st.dawn > .5, bw = Math.min(262 * u, W * .30), bh = bw * .54, y = H - bh / 2 - 22 * u;
+    if (!o.select) return; if (UI.sm) { small(); return; } var u = UI.u, W = UI.W, H = UI.H, x = UI.x, c = st.dawn > .5, bw = Math.min(262 * u, W * .30), bh = bw * .54, y = H - bh / 2 - 22 * u;
     UI.logo(W / 2, 74 * u, 300 * u, A); UI.tag(c ? 'طلع الفجر، وأضأتَ البلدة كلها' : F.content.title, W / 2, 146 * u, A, '#ffe9c4', 21);
     K.forEach(function (k, i) {
       if (!F.ready(k)) return; var cx = W / 2 + (1 - i) * Math.min(bw + 46 * u, W * .325), P = SC.project(S, M[F.levels[k].mark][0], M[F.levels[k].mark][1], M[F.levels[k].mark][2]), hv = game.hover === 'lv' + k, q = (t * .7 + i * .33) % 1;
       x.save(); x.globalAlpha = A * (hv ? .95 : .5); x.strokeStyle = c ? '#5a2c0c' : '#ffd48a'; x.lineWidth = 1.6 * u; x.beginPath(); x.moveTo(cx, y - bh / 2); x.lineTo(cx, y - bh / 2 - 16 * u); x.lineTo(P[0], P[1] + 12 * u); x.stroke(); x.beginPath(); x.arc(P[0], P[1], 6 * u, 0, 7); x.fillStyle = x.strokeStyle; x.fill(); x.globalAlpha *= 1 - q; x.beginPath(); x.arc(P[0], P[1], (6 + 20 * q) * u, 0, 7); x.stroke(); x.restore();
       card(k, cx, y, bw, bh, hv); game.hot.push({ id: 'lv' + k, x: cx - bw / 2, y: y - bh / 2, w: bw, h: bh, fn: function () { self.enter(k); } });
     });
-    game.btn('sound', 42 * u, 40 * u, 24 * u, AU.on ? 'sound' : 'mute', game.sound, A); game.btn('edit', 98 * u, 40 * u, 24 * u, 'edit', function () { if (F.teacher) F.teacher(); }, A); if (game.canFull) game.btn('full', W - 42 * u, 40 * u, 24 * u, 'full', game.full, A);
+    tools();
     if (!c) UI.tag('اختر المستوى', W / 2, 194 * u, A, '#ffe9c4', 19);
     if (c) UI.link('night', 'ليلة جديدة', W / 2, 192 * u, F.reset, A);
   };
+  function tools() { game.tool('sound', 0, AU.on ? 'sound' : 'mute', game.sound, A); game.tool('edit', 1, 'edit', function () { if (F.teacher) F.teacher(); }, A); if (game.canFull) game.tool('full', -1, 'full', game.full, A); }
+  /* الهاتف: ثلاث بطاقات كبيرة، على كل واحدة صورة مشهدها، فتُعرف المستويات الثلاثة من أول نظرة */
+  function small() {
+    var u = UI.u, W = UI.W, H = UI.H, c = st.dawn > .5, R = K.filter(F.ready), gap = 22 * u, bw = Math.min(388 * u, (W - 40 * u - 2 * gap) / 3), bh = Math.min(H - 168 * u, bw * 1.06), y = H - bh / 2 - 16 * u;
+    UI.logo(W / 2, 48 * u, 210 * u, A); if (c) UI.link('night', 'ليلة جديدة', W / 2, 121 * u, F.reset, A); else UI.tag('اختر المستوى', W / 2, 121 * u, A, '#ffe9c4', 23);
+    R.forEach(function (k, i) { var cx = W / 2 + ((R.length - 1) / 2 - i) * (bw + gap); picture(k, cx, y, bw, bh, game.hover === 'lv' + k && !game.touch); game.hot.push({ id: 'lv' + k, x: cx - bw / 2, y: y - bh / 2, w: bw, h: bh, fn: function () { self.enter(k); } }); }); tools();
+  }
+  function picture(k, cx, cy, w, h, hv) {
+    var s = F.save[k], u = UI.u, lv = F.levels[k], im = UI.img['pic_' + k + '.jpg']; UI.stamp('P' + k + (im ? 1 : 0) + (s ? Math.round(s.best * 100) + s.marks.join('') : '') + (hv ? 1 : 0), cx, cy, w, h, 30 * u, A, hv ? 1.03 : 1, function () {
+      var X = UI.x, b = 13 * u, T = 158 * u, pw = w - 2 * b, ph = h - T - b; UI.shadow(hv ? 'rgba(255,170,60,.7)' : 'rgba(0,0,0,.7)', hv ? 24 : 16, hv ? 0 : 5); var c = UI.slab('picbg', w, h, 0, function () { UI.nine(UI.img.label, -w / 2, -h / 2, w, h, 58, .56 * u); }); X.drawImage(c, -w / 2, -h / 2, w, h); UI.flat();
+      X.save(); X.beginPath(); UI.round(-pw / 2, -h / 2 + b, pw, ph, 12 * u); X.clip(); X.fillStyle = '#0b0f1c'; X.fillRect(-pw / 2, -h / 2 + b, pw, ph); if (im) { var z = Math.max(pw / im.width, ph / im.height), iw = pw / z, ih = ph / z; X.drawImage(im, (im.width - iw) / 2, (im.height - ih) / 2, iw, ih, -pw / 2, -h / 2 + b, pw, ph); } X.restore();
+      X.beginPath(); UI.round(-pw / 2, -h / 2 + b, pw, ph, 12 * u); X.lineWidth = 1.6 * u; X.strokeStyle = 'rgba(255,206,130,.55)'; X.stroke();
+      UI.text(lv.kind, 0, h / 2 - 118 * u, 54 * u, '#ffe0a4', 't', 700, 1); UI.text(lv.name + ': ' + lv.hint, 0, h / 2 - 66 * u, 24 * u, '#f0dfc3', 'b', 600, 1);
+      ['flame', 'hand', 'spark'].forEach(function (m, i) { UI.medal((s ? 44 * u : 0) + (1 - i) * 44 * u, h / 2 - 28 * u, 17 * u, m, !!(s && s.marks[i]), 1); }); if (s) UI.text(Math.round(s.best * 100) + '%', -74 * u, h / 2 - 27 * u, 27 * u, '#ffce7a', 'b', 600, 1);
+    });
+  }
   function card(k, cx, cy, w, h, hv) {
     var s = F.save[k], u = UI.u, lv = F.levels[k]; UI.stamp('K' + k + (s ? Math.round(s.best * 100) + s.marks.join('') : '') + (hv ? 1 : 0), cx, cy, w, h, 30 * u, A, hv ? 1.04 : 1, function () {
       var X = UI.x; UI.shadow(hv ? 'rgba(255,170,60,.7)' : 'rgba(0,0,0,.65)', hv ? 24 : 14, hv ? 0 : 5); var c = UI.slab('cardbg', w, h, 0, function () { UI.nine(UI.img.label, -w / 2, -h / 2, w, h, 58, .56 * u); }); X.drawImage(c, -w / 2, -h / 2, w, h); UI.flat();

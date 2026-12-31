@@ -32,26 +32,26 @@ MR.Opening = function (game, scene, o) {
     var wv = phase === 'title' ? 1 : phase === 'blow' ? Math.max(0, 1 - pt * .6) : 0; for (var wi = 0; wi < 4; wi++) scene.win[wi] = wv; AU.V.pan = -.6; ST.update(st, dt);
   };
   this.pointer = function (x, y, on) {
-    var P = SC.unproject(scene, x, y - (game.touch ? 44 * UI.u : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && phase !== 'title' && phase !== 'blow' && phase !== 'rule'; if (phase === 'teach') moved = true;
+    var P = SC.unproject(scene, x, y - (game.touch ? UI.hand() : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && phase !== 'title' && phase !== 'blow' && phase !== 'rule'; if (phase === 'teach') moved = true;
   };
   this.key = function () { if (phase === 'title') return; sh.x = gh.x; sh.y = gh.y; sh.on = moved = true; };
   this.draw = function (W, H) { if (phase === 'title' || phase === 'blow' || phase === 'rule') sh.on = false; self.dk = [.5, .68, .62, A]; ST.draw(st, W, H, { base: 1 - .12 * A, lampGain: 1 - .38 * A }); };
   this.ui = function () {
     var u = UI.u, W = UI.W, H = UI.H, x = UI.x;
     if (A > .01) {
-      var y = H * .30; UI.logo(W / 2, y - 6 * u, 520 * u, A); UI.text(o.sub, W / 2, y + 106 * u, 27 * u, '#ffe6bd', 'b', 600, A, 'rgba(0,0,0,.8)');
-      UI.cta('start', 'ابدأ', W / 2, H * .80, 250 * u, function () { if (o.seen) o.start(); else self.blow(); }, A); if (o.seen && A > .5) UI.link('how', 'كيف ألعب؟', W / 2, H * .80 + 66 * u, self.blow, A);
+      var sm = UI.sm, y = H * (sm ? .27 : .30), by = H * (sm ? .72 : .80); UI.logo(W / 2, y - 6 * u, 520 * u, A); UI.text(o.sub, W / 2, y + 106 * u, 27 * u, '#ffe6bd', 'b', 600, A, 'rgba(0,0,0,.8)');
+      UI.cta('start', 'ابدأ', W / 2, by, (sm ? 300 : 250) * u, function () { if (o.seen) o.start(); else self.blow(); }, A); if (o.seen && A > .5) UI.link('how', 'كيف ألعب؟', W / 2, by + (sm ? 88 : 66) * u, self.blow, A);
       // ما دامت شاشة البلدة غائبة، فأزرارها هنا: الصوت، والقلم للأسئلة، وملء الشاشة
-      if (o.tools && A > .5) { game.btn('sound', 42 * u, 40 * u, 24 * u, MR.Audio.on ? 'sound' : 'mute', game.sound, A); game.btn('edit', 98 * u, 40 * u, 24 * u, 'edit', function () { if (game.flow.teacher) game.flow.teacher(); }, A); if (game.canFull) game.btn('full', W - 42 * u, 40 * u, 24 * u, 'full', game.full, A); }
+      if (o.tools && A > .5) { game.tool('sound', 0, MR.Audio.on ? 'sound' : 'mute', game.sound, A); game.tool('edit', 1, 'edit', function () { if (game.flow.teacher) game.flow.teacher(); }, A); if (game.canFull) game.tool('full', -1, 'full', game.full, A); }
     }
     if (phase === 'teach' && gh.on) { // أثر الإصبع
-      var T = SC.project(scene, gh.x, gh.y, .95), f = (pt * .55) % 1, e = f < .7 ? WD.sst(0, .7, f) : 1, sx = T[0] - 250 * u, sy = T[1] + 170 * u, fx = sx + (T[0] - sx) * e, fy = sy + (T[1] - sy) * e - Math.sin(e * Math.PI) * 26 * u + (game.touch ? 44 * u : 0), al = Math.min(1, f * 8) * Math.min(1, (1 - f) * 5);
-      x.save(); x.globalCompositeOperation = 'lighter'; for (var i = 0; i < 12; i++) { var q = Math.max(0, e - i * .035), qx = sx + (T[0] - sx) * q, qy = sy + (T[1] - sy) * q - Math.sin(q * Math.PI) * 26 * u + (game.touch ? 44 * u : 0); x.fillStyle = 'rgba(150,200,255,' + .10 * al * (1 - i / 12) + ')'; x.beginPath(); x.arc(qx, qy, (15 - i * .8) * u, 0, 7); x.fill(); }
+      var T = SC.project(scene, gh.x, gh.y, .95), f = (pt * .55) % 1, e = f < .7 ? WD.sst(0, .7, f) : 1, sx = T[0] - 250 * u, sy = T[1] + 170 * u, fx = sx + (T[0] - sx) * e, fy = sy + (T[1] - sy) * e - Math.sin(e * Math.PI) * 26 * u + (game.touch ? UI.hand() : 0), al = Math.min(1, f * 8) * Math.min(1, (1 - f) * 5);
+      x.save(); x.globalCompositeOperation = 'lighter'; for (var i = 0; i < 12; i++) { var q = Math.max(0, e - i * .035), qx = sx + (T[0] - sx) * q, qy = sy + (T[1] - sy) * q - Math.sin(q * Math.PI) * 26 * u + (game.touch ? UI.hand() : 0); x.fillStyle = 'rgba(150,200,255,' + .10 * al * (1 - i / 12) + ')'; x.beginPath(); x.arc(qx, qy, (15 - i * .8) * u, 0, 7); x.fill(); }
       x.strokeStyle = 'rgba(215,235,255,' + .95 * al + ')'; x.lineWidth = 2.6 * u; x.beginPath(); x.arc(fx, fy, 17 * u, 0, 7); x.stroke(); x.fillStyle = 'rgba(215,235,255,' + .35 * al + ')'; x.fill(); x.restore();
     }
     if (ta > .02 && txt) UI.tag(txt, W / 2, H - 62 * u, ta, '#ffe9c4', 23);
     if (phase === 'rule') { var s = WD.sst(0, .5, pt); UI.tablet('استر الصحيح، واترك الخطأ للريح', null, s, s); }
-    if (phase !== 'title' && phase !== 'rule') UI.link('skip', 'تخطَّ', 62 * u, 40 * u, self.skip);
+    if (phase !== 'title' && phase !== 'rule') UI.link('skip', 'تخطَّ', 62 * u, (UI.sm ? 46 : 40) * u, self.skip);
   };
   this.debug = function () { return { phase: phase, pt: pt, hero: hero, gh: gh, sh: sh }; };
 };

@@ -21,14 +21,14 @@ MR.Flow = function (game) {
   };
   /* الافتتاح، ثم اختيار المستوى دائمًا. ودرس الشعلة يسبق السهل في المرة الأولى، ويُفتح من «كيف ألعب؟» متى شاء */
   function opening(S, lesson) { cur = lesson ? 'easy' : null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: !!MR.SCENES.city, lesson: lesson === true, tools: true, start: self.city, done: function (hero) { taught = true; P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; if (MR.SCENES.city) game.scene('city').catch(function () { }); }
-  this.opening = function () { game.go(function () { wait(game.scene('court')).then(function (S) { opening(S); }); }); };
-  function wait(p) { game.loading = true; return p.then(function (S) { game.loading = false; return S; }, function (e) { game.loading = false; game.fail = true; throw e; }); }
+  this.opening = function () { game.go(function () { wait('court').then(function (S) { opening(S); }); }); };
+  function wait(name) { return new Promise(function (ok) { (function run() { game.loading = true; game.scene(name).then(function (S) { game.loading = false; ok(S); }, function () { game.loading = false; game.retry = run; }); })(); }); } // إن تعذر التحميل يبقى الطلب قائمًا إلى أن يعيد اللاعب المحاولة
   /* شاشة اختيار المستوى */
-  this.city = function () { cur = null; if (!MR.SCENES.city) { self.opening(); return; } game.go(function () { wait(game.scene('city')).then(function (S) { game.cur = new MR.City(game, S, { flow: self, select: true, dawnFrom: self.complete() ? 1 : undefined }); game.fadeTo = 0; }); }); };
+  this.city = function () { cur = null; if (!MR.SCENES.city) { self.opening(); return; } game.go(function () { wait('city').then(function (S) { game.cur = new MR.City(game, S, { flow: self, select: true, dawnFrom: self.complete() ? 1 : undefined }); game.fadeTo = 0; }); }); };
   /* يبدأ مستوى؛ hero شعلة قادمة من الافتتاح فلا يحتاج إلى انتقال معتم */
   this.play = function (k, hero) {
     cur = k; if (hero) { begin(game.cur.st.S, hero); return; }
-    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { if (cur !== k) return; if (k === 'easy' && !taught) { opening(S, true); return; } begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
+    game.go(function () { wait(LV[k].scene).then(function (S) { if (cur !== k) return; if (k === 'easy' && !taught) { opening(S, true); return; } begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
   };
   function begin(S, hero) { var lv = new (LV[cur].make())(game, S, C[cur]); lv.name = LV[cur].name; game.cur = lv; lv.start(hero); }
   function done(lv) {
@@ -36,7 +36,7 @@ MR.Flow = function (game) {
     self.save[k] = { best: Math.max(old.best, pct), marks: old.marks.map(function (m, i) { return m || mk[i] ? 1 : 0; }) }; P.set(key, self.save);
     var dawn = !!MR.SCENES.city && self.complete() && !was, opt = { score: sc, good: LV[k].good, buttons: buttons(k, pct), dawn: dawn, delay: dawn ? 6 : 2.7 };
     if (!MR.SCENES.city) { opt.delay = 0; game.cur = new MR.Result(game, lv, opt); return; }
-    game.go(function () { wait(game.scene('city')).then(function (S) { game.cur = new MR.Result(game, new MR.City(game, S, { flow: self, from: k, before: before, dawnFrom: dawn ? 0 : self.complete() ? 1 : undefined }), opt); game.fadeTo = 0; }); });
+    game.go(function () { wait('city').then(function (S) { game.cur = new MR.Result(game, new MR.City(game, S, { flow: self, from: k, before: before, dawnFrom: dawn ? 0 : self.complete() ? 1 : undefined }), opt); game.fadeTo = 0; }); });
   }
   function buttons(k, pct) {
     var i = ORDER.indexOf(k), n = ORDER[i + 1], again = ['مرة أخرى', function () { self.play(k); }], home = [MR.SCENES.city ? 'المستويات' : 'البداية', function () { self.city(); }];

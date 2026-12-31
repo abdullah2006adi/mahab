@@ -45,7 +45,7 @@ MR.Hard = function (game, scene, qs) {
   };
   this.press = function () { if (phase === 'calm' || phase === 'beam') gate.press(); };
   this.idle = function (dt) { st.rain = Math.max(.2, st.rain - dt * .3); AU.V.wind *= .97; AU.V.rain *= .98; beam += dt * .5; ST.update(st, dt); };
-  this.pointer = function (x, y, on) { var P = SC.unproject(scene, x, y - (game.touch ? 44 * UI.u : 0), .95), r = Math.hypot(P[0], P[1]); if (r > 5.6) { P[0] *= 5.6 / r; P[1] *= 5.6 / r; } if (r < 1.6) { P[0] *= 1.6 / (r || 1); P[1] *= 1.6 / (r || 1); } sh.x = P[0]; sh.y = P[1]; sh.on = on && (phase === 'storm' || phase === 'calm'); };
+  this.pointer = function (x, y, on) { var P = SC.unproject(scene, x, y - (game.touch ? UI.hand() : 0), .95), r = Math.hypot(P[0], P[1]); if (r > 5.6) { P[0] *= 5.6 / r; P[1] *= 5.6 / r; } if (r < 1.6) { P[0] *= 1.6 / (r || 1); P[1] *= 1.6 / (r || 1); } sh.x = P[0]; sh.y = P[1]; sh.on = on && (phase === 'storm' || phase === 'calm'); };
   this.key = function (dx, dy) { // يمين ويسار حول الحلقة
     var L = live(), a = Math.atan2(sh.y, sh.x), front = Math.sin(a) < 0 ? 1 : -1, sg = dx ? dx * front : dy * (Math.cos(a) > 0 ? 1 : -1), b = null, bd = 9; L.forEach(function (l) { var d = SM.dir(S, l.x, l.y), t = Math.atan2(l.y - d[1] * 1.0, l.x - d[0] * 1.0), g = SM.norm(t - a) * sg; if (g > .12 && g < bd) { bd = g; b = [l.x - d[0] * 1.0, l.y - d[1] * 1.0]; } }); if (b) { sh.x = b[0]; sh.y = b[1]; sh.on = true; }
   };

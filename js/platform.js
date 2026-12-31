@@ -3,8 +3,10 @@ var MR = window.MR = window.MR || {};
 MR.platform = MR.platform || {
   image: function (name) {
     return new Promise(function (ok, no) {
-      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { no(new Error('تعذر تحميل ' + name)); };
-      im.src = (MR.DATA && MR.DATA[name]) || 'assets/' + name + (MR.VER ? '?v=' + MR.VER : '');
+      (function go(left) { // شبكة الهاتف قد تنقطع لحظة: ثلاث محاولات قبل الاستسلام
+        var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { if (left && !MR.DATA) setTimeout(function () { go(left - 1); }, left > 1 ? 700 : 2200); else no(new Error('تعذر تحميل ' + name)); };
+        im.src = (MR.DATA && MR.DATA[name]) || 'assets/' + name + (MR.VER ? '?v=' + MR.VER : '');
+      })(2);
     });
   },
   texImage: function (gl, im) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); },

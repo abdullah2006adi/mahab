@@ -78,7 +78,7 @@ MR.Easy = function (game, scene, qs) {
   }
   function scale() { return 1; }
   this.pointer = function (x, y, on) {
-    var P = SC.unproject(scene, x, y - (game.touch ? 44 * UI.u : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && (phase === 'gust' || phase === 'calm');
+    var P = SC.unproject(scene, x, y - (game.touch ? UI.hand() : 0), .95), a = st.area; sh.x = WD.clamp(P[0], a[0], a[1]); sh.y = WD.clamp(P[1], a[2], a[3]); sh.on = on && (phase === 'gust' || phase === 'calm');
   };
   this.key = function (dx, dy) { // لوحة المفاتيح: ينتقل بين القناديل
     var L = live(), b = null, bs = 1e9, cx = sh.x + g.dx * .8 * SZ, cy = sh.y + g.dy * .8 * SZ; L.forEach(function (l) { var x = l.x - cx, y = l.y - cy, f = x * dx + y * dy; if (f < .35) return; var s = f + Math.abs(x * dy - y * dx) * 1.7; if (s < bs) { bs = s; b = l; } }); if (b) { sh.x = b.x - g.dx * .8 * SZ; sh.y = b.y - g.dy * .8 * SZ; sh.on = true; var p = SC.project(scene, sh.x, sh.y, .95); game.px = p[0]; game.py = p[1]; }
@@ -89,7 +89,7 @@ MR.Easy = function (game, scene, qs) {
       if (l.out) return; var eta = (l.x * g.dx + l.y * g.dy - WD.front(g, pt)) / g.v; if (eta < 0 || eta > 2.6) return; var P = SC.project(scene, l.x, l.y, st.wick + .24), x = UI.x, q = eta / 2.6; x.save(); x.globalAlpha = Math.min(1, (1 - q) * 3) * .9; x.strokeStyle = '#d6e8ff'; x.shadowColor = '#5aa0ff'; x.shadowBlur = 10 * UI.u * UI.dpr; x.lineWidth = 3.4 * UI.u; x.beginPath(); x.arc(P[0], P[1], (30 + 34 * q) * UI.u, 0, 7); x.stroke(); x.restore();
     });
     ST.labels(st); st.lamps.forEach(function (l) { if (l.rv > 0 && l.ember > .3) { var P = SC.project(scene, l.x, l.y, st.wick + .1), x = UI.x; x.save(); x.strokeStyle = 'rgba(150,200,255,.95)'; x.lineWidth = 4 * UI.u; x.lineCap = 'round'; x.beginPath(); x.arc(P[0], P[1], 24 * UI.u, -Math.PI / 2, -Math.PI / 2 + Math.min(1, l.rv / 1.1) * 6.283); x.stroke(); x.restore(); } });
-    UI.tablet(tab.q, tab.board, tab.a, tab.s); gate.ui(phase === 'calm' && pt > .3); if (hintA > .02) UI.tag(self._h, UI.W / 2, UI.H - 34 * UI.u, hintA, '#ffe9c4', 18.5);
+    UI.tablet(tab.q, tab.board, tab.a, tab.s); gate.ui(phase === 'calm' && pt > .3); if (hintA > .02) UI.tag(self._h, UI.W / 2, UI.H - (UI.sm ? 27 : 34) * UI.u, hintA, '#ffe9c4', 18.5);
   };
   /* ستارة الريح على الأرض: ترى أين وصلت */
   st.under = function (M) {
