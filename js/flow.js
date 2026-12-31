@@ -19,15 +19,16 @@ MR.Flow = function (game) {
     game.flow = self; game.levelDone = done; game.pauseFn = pauseMenu;
     return game.scene('court', prog).then(function (S) { opening(S); });
   };
-  function opening(S) { cur = null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: P.get('seen') && MR.SCENES.city, tools: true, start: self.city, done: function (hero) { P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; }
-  this.opening = function () { game.go(function () { wait(game.scene('court')).then(opening); }); };
+  /* الافتتاح، ثم اختيار المستوى دائمًا. ودرس الشعلة يسبق السهل في المرة الأولى، ويُفتح من «كيف ألعب؟» متى شاء */
+  function opening(S, lesson) { cur = lesson ? 'easy' : null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: !!MR.SCENES.city, lesson: lesson === true, tools: true, start: self.city, done: function (hero) { P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; if (MR.SCENES.city) game.scene('city').catch(function () { }); }
+  this.opening = function () { game.go(function () { wait(game.scene('court')).then(function (S) { opening(S); }); }); };
   function wait(p) { game.loading = true; return p.then(function (S) { game.loading = false; return S; }, function (e) { game.loading = false; game.fail = true; throw e; }); }
   /* شاشة اختيار المستوى */
   this.city = function () { cur = null; if (!MR.SCENES.city) { self.opening(); return; } game.go(function () { wait(game.scene('city')).then(function (S) { game.cur = new MR.City(game, S, { flow: self, select: true, dawnFrom: self.complete() ? 1 : undefined }); game.fadeTo = 0; }); }); };
   /* يبدأ مستوى؛ hero شعلة قادمة من الافتتاح فلا يحتاج إلى انتقال معتم */
   this.play = function (k, hero) {
     cur = k; if (hero) { begin(game.cur.st.S, hero); return; }
-    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { if (cur !== k) return; begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
+    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { if (cur !== k) return; if (k === 'easy' && !P.get('seen')) { opening(S, true); return; } begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
   };
   function begin(S, hero) { var lv = new (LV[cur].make())(game, S, C[cur]); lv.name = LV[cur].name; game.cur = lv; lv.start(hero); }
   function done(lv) {
@@ -38,11 +39,12 @@ MR.Flow = function (game) {
     game.go(function () { wait(game.scene('city')).then(function (S) { game.cur = new MR.Result(game, new MR.City(game, S, { flow: self, from: k, before: before, dawnFrom: dawn ? 0 : self.complete() ? 1 : undefined }), opt); game.fadeTo = 0; }); });
   }
   function buttons(k, pct) {
-    var i = ORDER.indexOf(k), n = ORDER[i + 1], again = ['مرة أخرى', function () { self.play(k); }], home = [MR.SCENES.city ? 'البلدة' : 'البداية', function () { self.city(); }];
-    if (n && self.ready(n) && pct >= .7) return [[LV[n].name, function () { self.play(n); }], again, home]; return pct >= .7 && k === 'hard' ? [home, again] : [again, home];
+    var i = ORDER.indexOf(k), n = ORDER[i + 1], again = ['مرة أخرى', function () { self.play(k); }], home = [MR.SCENES.city ? 'المستويات' : 'البداية', function () { self.city(); }];
+    if (n && self.ready(n) && pct >= .7) return [[LV[n].kind + ': ' + LV[n].name, function () { self.play(n); }], again, home]; return pct >= .7 && k === 'hard' ? [home, again] : [again, home];
   }
   this.reset = function () { self.save = {}; P.set(key, {}); self.city(); };
+  this.where = function () { return cur ? 'المستوى ' + { easy: 'السهل', medium: 'المتوسط', hard: 'الصعب' }[cur] + ': ' + LV[cur].name : ''; };
   function pauseMenu() {
-    return [['متابعة', function () { game.paused = false; }], ['من جديد', function () { game.paused = false; if (cur) self.play(cur); else self.opening(); }], [MR.SCENES.city ? 'البلدة' : 'البداية', function () { game.paused = false; self.city(); }]];
+    return [['متابعة', function () { game.paused = false; }], ['من جديد', function () { game.paused = false; if (cur) self.play(cur); else self.opening(); }], [MR.SCENES.city ? 'المستويات' : 'البداية', function () { game.paused = false; self.city(); }]];
   }
 };

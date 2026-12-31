@@ -2,14 +2,14 @@
 MR.Game = function (glc, uic) {
   var G = MR.GL, FX = MR.FX, UI = MR.UI, SC = MR.Scene, AU = MR.Audio, self = this, W = 1, H = 1, dpr = 1, RW = 1, RH = 1;
   MR.game = this; this.touch = false; this.down = false; this.px = 0; this.py = 0; this.cur = null; this.fade = 1; this.fadeTo = 0; this.hot = []; this.content = null; this.time = 0;
-  var scenes = {}, after = null;
+  var scenes = {}, after = null, coming = {};
   this.init = function () { if (!G.init(glc)) return false; FX.init(); UI.init(uic); return true; };
   this.resize = function (w, h, d) {
     W = w; H = h; dpr = Math.min(d || 1, 2); var k = Math.min(dpr, 1920 / w, 1200 / h) * MR.quality.scale; RW = Math.max(2, Math.round(w * k)); RH = Math.max(2, Math.round(h * k)); glc.width = RW; glc.height = RH; FX.resize(RW, RH); UI.resize(w, h, dpr); if (self.cur && self.cur.resize) self.cur.resize();
   };
   this.scene = function (name, prog) { // يبقي مشهدًا واحدًا في الذاكرة مع مشهد المدينة
-    if (scenes[name]) return Promise.resolve(scenes[name]);
-    return SC.load(name, MR.SCENES[name], prog).then(function (S) { for (var k in scenes) if (k !== name && k !== 'city') { SC.free(scenes[k]); delete scenes[k]; } scenes[name] = S; return S; });
+    if (scenes[name]) return Promise.resolve(scenes[name]); if (coming[name]) return coming[name];
+    return coming[name] = SC.load(name, MR.SCENES[name], prog).then(function (S) { delete coming[name]; if (name !== 'city') for (var k in scenes) if (k !== name && k !== 'city') { SC.free(scenes[k]); delete scenes[k]; } scenes[name] = S; return S; }, function (e) { delete coming[name]; throw e; });
   };
   /* انتقال معتم قصير بين الشاشات */
   this.go = function (fn) { self.fadeTo = 1; after = fn; };
@@ -33,7 +33,7 @@ MR.Game = function (glc, uic) {
       self.btn('pause', 42 * u, y, 24 * u, 'pause', function () { self.pause(true); }); self.btn('sound', 98 * u, y, 24 * u, AU.on ? 'sound' : 'mute', sound);
       var n = c.count, i, g = c.score.g, gap = Math.min(24 * u, 92 * u / n); for (i = 0; i < n; i++) pip(W - 34 * u - i * gap, y, Math.min(8.5 * u, gap * .40), i < c.index() || c.phase === 'after' && g[i] ? (g[i] ? g[i][0] / g[i][1] : 0) : -1, i === c.index());
     }
-    if (self.pa > .02) { var B = self.pauseFn ? self.pauseFn() : []; UI.title('استراحة', W / 2, H * .24, 74 * u, self.pa); B.forEach(function (b, i) { UI.cta('p' + i, b[0], W / 2, H * .43 + i * 92 * u, 250 * u, b[1], self.pa, i > 0); }); self.btn('sound', W / 2, H * .43 + B.length * 92 * u + 8 * u, 27 * u, AU.on ? 'sound' : 'mute', sound, self.pa); }
+    if (self.pa > .02) { var B = self.pauseFn ? self.pauseFn() : []; UI.title('استراحة', W / 2, H * .22, 74 * u, self.pa); var wh = self.flow && self.flow.where ? self.flow.where() : ''; if (wh) UI.tag(wh, W / 2, H * .22 + 62 * u, self.pa, '#ffe9c4', 20); B.forEach(function (b, i) { UI.cta('p' + i, b[0], W / 2, H * .43 + i * 92 * u, 250 * u, b[1], self.pa, i > 0); }); self.btn('sound', W / 2, H * .43 + B.length * 92 * u + 8 * u, 27 * u, AU.on ? 'sound' : 'mute', sound, self.pa); }
   };
   this.sound = sound; this.canFull = !!(typeof document !== 'undefined' && document.documentElement && document.documentElement.requestFullscreen && document.fullscreenEnabled);
   this.full = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { }); } catch (e) { } };

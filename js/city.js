@@ -24,12 +24,13 @@ MR.City = function (game, S, o) {
       card(k, cx, y, bw, bh, hv); game.hot.push({ id: 'lv' + k, x: cx - bw / 2, y: y - bh / 2, w: bw, h: bh, fn: function () { self.enter(k); } });
     });
     game.btn('sound', 42 * u, 40 * u, 24 * u, AU.on ? 'sound' : 'mute', game.sound, A); game.btn('edit', 98 * u, 40 * u, 24 * u, 'edit', function () { if (F.teacher) F.teacher(); }, A); if (game.canFull) game.btn('full', W - 42 * u, 40 * u, 24 * u, 'full', game.full, A);
+    if (!c) UI.tag('اختر المستوى', W / 2, 194 * u, A, '#ffe9c4', 19);
     if (c) UI.link('night', 'ليلة جديدة', W / 2, 192 * u, F.reset, A);
   };
   function card(k, cx, cy, w, h, hv) {
     var s = F.save[k], u = UI.u, lv = F.levels[k]; UI.stamp('K' + k + (s ? Math.round(s.best * 100) + s.marks.join('') : '') + (hv ? 1 : 0), cx, cy, w, h, 30 * u, A, hv ? 1.04 : 1, function () {
       var X = UI.x; UI.shadow(hv ? 'rgba(255,170,60,.7)' : 'rgba(0,0,0,.65)', hv ? 24 : 14, hv ? 0 : 5); var c = UI.slab('cardbg', w, h, 0, function () { UI.nine(UI.img.label, -w / 2, -h / 2, w, h, 58, .56 * u); }); X.drawImage(c, -w / 2, -h / 2, w, h); UI.flat();
-      UI.text(lv.name, 0, -h * .23, h * .27, '#ffe0a4', 't', 700, 1); UI.text(lv.kind + ': ' + lv.hint, 0, h * .055, h * .125, '#e8d6ba', 'b', 600, 1); var my = h * .285; ['flame', 'hand', 'spark'].forEach(function (m, i) { UI.medal((s ? w * .10 : 0) + (1 - i) * h * .24, my, h * .10, m, !!(s && s.marks[i]), 1); }); if (s) UI.text(Math.round(s.best * 100) + '%', -w * .27, my, h * .17, '#ffce7a', 'b', 600, 1);
+      UI.text(lv.kind, 0, -h * .23, h * .29, '#ffe0a4', 't', 700, 1); UI.text(lv.name + ': ' + lv.hint, 0, h * .055, h * .125, '#e8d6ba', 'b', 600, 1); var my = h * .285; ['flame', 'hand', 'spark'].forEach(function (m, i) { UI.medal((s ? w * .10 : 0) + (1 - i) * h * .24, my, h * .10, m, !!(s && s.marks[i]), 1); }); if (s) UI.text(Math.round(s.best * 100) + '%', -w * .27, my, h * .17, '#ffce7a', 'b', 600, 1);
     });
   }
 };

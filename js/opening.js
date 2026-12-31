@@ -7,7 +7,7 @@ MR.Opening = function (game, scene, o) {
   st.shields = [sh, gh]; st.dir = D; this.vig = scene.meta.env ? .62 : .95;
   st.wind = function (x, y) { var b = .10 + .05 * Math.sin(st.t * 1.1 + x * .7); return phase === 'blow' ? Math.max(b, WD.strength(g, pt, x, y)) : Math.max(b, gust); };
   st.band = function () { return phase === 'blow' ? { dx: 1, dy: 0, f: WD.front(g, pt), band: g.band } : gust > .3 ? { dx: 1, dy: 0, f: 9.5, band: 17 } : null; };
-  function set(p) { phase = self.phase = p; pt = 0; } set('title');
+  function set(p) { phase = self.phase = p; pt = 0; } set('title'); if (o.lesson) A = 0;
   this.blow = function () { if (phase !== 'title') return; AU.start(); g = WD.gust({ ang: 0, v: 4.6, band: 6, pts: SP }); set('blow'); };
   this.skip = function () { if (self.gone) return; self.gone = true; o.done(null); };
   function cover() { return sh.on && moved ? WD.shelter(sh.x, sh.y, 1, 0, hero.x, hero.y, SZ) : 0; }
@@ -17,6 +17,7 @@ MR.Opening = function (game, scene, o) {
       var w = st.wind(l.x, l.y); if (l === hero) w *= 1 - cover(); l.w = w; if (l.out) return;
       if (phase !== 'title' && l !== hero && (w > .4 || phase !== 'blow')) { l.h -= dt / .55; if (l.h <= 0) { ST.extinguish(st, l); AU.play('out', l.x / 6); } }
     });
+    if (o.lesson && phase === 'title') { A = 0; if (pt > .7) self.blow(); }
     if (phase === 'title') { gust = 0; st.flagW += (.16 - st.flagW) * dt; AU.V.wind = .08; }
     if (phase === 'blow') { hero.h = Math.max(.14, hero.h - (hero.w > .4 ? dt * 1.2 : 0)); AU.V.wind = .95; st.flagW += (1 - st.flagW) * Math.min(1, dt * 3); if (WD.front(g, pt) > 6.2) { gust = .8; set('teach'); } }
     if (phase === 'teach') {
