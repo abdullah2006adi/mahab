@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="grade.js"></script>
+<title>مهبّ الريح</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="لعبة ختام درس التربية الإسلامية: استر الصحيح، واترك الخطأ للريح">
+<meta name="theme-color" content="#05070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مهبّ الريح">
+<link rel="stylesheet" href="css/game.css?v=f7ce1aec">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ui" role="application" aria-label="لعبة مهبّ الريح" tabindex="0"></canvas>
+<div id="load"><div class="in"><div class="flame"><i></i></div><h1>مهبّ الريح</h1><div class="track"><div id="bar"></div></div><p id="msg">تُضاء القناديل</p></div></div>
+<div id="edit" hidden><div class="sheet" role="dialog" aria-label="تعديل الأسئلة">
+<header><h2>أسئلة الدرس</h2><p>اكتب أسئلتك هنا كما في المثال، ثم اضغط «احفظ والعب». لا تحتاج إلى تعديل أي كود.</p></header>
+<div class="cols"><textarea id="qtext" spellcheck="false" dir="rtl" aria-label="نص الأسئلة"></textarea>
+<aside><div id="qsum"></div><ul id="qnotes"></ul><details><summary>طريقة الكتابة</summary>
+<p><b>سهل:</b> سطر «السؤال»، ثم أسطر «صحيح» و«خطأ». من 4 إلى 6 قناديل.</p>
+<p><b>متوسط:</b> سطر «اللوح» للآية أو الحديث إن وُجد، ثم «الموقف»، ثم «صحيح» و«خطأ».</p>
+<p><b>صعب:</b> «المجموعة»، ثم سطر لكل «معيار»، ثم 8 أسطر «عبارة» وبعد كل عبارة علامة = ورقم المعيار الذي تنطبق عليه، أو 0.</p>
+<p>بعد كل عبارة في السهل والمتوسط يمكنك أن تكتب = ثم السبب في سطر قصير، ويظهر بعد الهبّة.</p></details></aside></div>
+<footer><button id="qsave" class="main">احفظ والعب</button><button id="qfile">نزّل نسخة من اللعبة بأسئلتي</button><button id="qcopy">انسخ النص</button><button id="qorig">أعد الأسئلة الأصلية</button><button id="qclose">إغلاق</button><span id="qmsg" role="status"></span></footer>
+</div></div>
+<div id="turn"><div>أدر الجهاز بالعرض لتتسع البلدة</div></div>
+<script>window.MR = { VER: "f7ce1aec" };</script>
+<script src="js/platform.js?v=f7ce1aec"></script>
+<script src="js/gl.js?v=f7ce1aec"></script>
+<script src="js/scene.js?v=f7ce1aec"></script>
+<script src="js/wind.js?v=f7ce1aec"></script>
+<script src="js/fx.js?v=f7ce1aec"></script>
+<script src="js/audio.js?v=f7ce1aec"></script>
+<script src="js/content.js?v=f7ce1aec"></script>
+<script src="js/ui.js?v=f7ce1aec"></script>
+<script src="js/stage.js?v=f7ce1aec"></script>
+<script src="js/gate.js?v=f7ce1aec"></script>
+<script src="js/easy.js?v=f7ce1aec"></script>
+<script src="js/spread.js?v=f7ce1aec"></script>
+<script src="js/medium.js?v=f7ce1aec"></script>
+<script src="js/storm.js?v=f7ce1aec"></script>
+<script src="js/hard.js?v=f7ce1aec"></script>
+<script src="js/opening.js?v=f7ce1aec"></script>
+<script src="js/city.js?v=f7ce1aec"></script>
+<script src="js/result.js?v=f7ce1aec"></script>
+<script src="js/scenes.js?v=f7ce1aec"></script>
+<script src="questions.js"></script>
+<script src="js/game.js?v=f7ce1aec"></script>
+<script src="js/flow.js?v=f7ce1aec"></script>
+<script src="js/teacher.js?v=f7ce1aec"></script>
+<script src="js/main.js?v=f7ce1aec"></script>
+</body>
+</html>
