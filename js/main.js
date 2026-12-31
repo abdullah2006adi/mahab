@@ -9,7 +9,7 @@
   function upright() { if (preview) return true; return hand && window.innerHeight > window.innerWidth; }
   /* اللعب بالعرض فقط. الجهاز قائم: تغطي شاشة التدوير كل شيء، وتقف اللعبة والصوت حيث هما، وبعد التدوير تنتظر قائمة الاستراحة ضغطة «متابعة» */
   function hold() {
-    var up = upright(); if (!up && side) side = false; var on = !!turn && up && !side && !dead; if (on === held) return; held = on; tc.hidden = !on; var ctx = MR.Audio.ctx;
+    var up = upright(); if (!up && side) side = false; var on = !!turn && up && !side && (!dead || preview); if (on === held) return; held = on; tc.hidden = !on; var ctx = MR.Audio.ctx;
     if (on) { if (game && ok) game.pause(true); if (ctx) ctx.suspend(); t0 = performance.now(); requestAnimationFrame(spin); } else { if (ctx && !document.hidden) ctx.resume(); last = performance.now(); acc = cnt = 0; }
   }
   function spin(t) { if (!held) return; requestAnimationFrame(spin); if (!document.hidden) turn.draw(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, Math.max(0, (t - t0) / 1000), small >= 600); }
