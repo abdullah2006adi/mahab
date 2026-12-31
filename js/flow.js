@@ -19,7 +19,7 @@ MR.Flow = function (game) {
     game.flow = self; game.levelDone = done; game.pauseFn = pauseMenu;
     return game.scene('court', prog).then(function (S) { opening(S); });
   };
-  function opening(S) { cur = null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: P.get('seen') && MR.SCENES.city, tools: !MR.SCENES.city, start: self.city, done: function (hero) { P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; }
+  function opening(S) { cur = null; game.cur = new MR.Opening(game, S, { sub: C.title || 'لعبة ختام الدرس', seen: P.get('seen') && MR.SCENES.city, tools: true, start: self.city, done: function (hero) { P.set('seen', 1); self.play('easy', hero); } }); game.fadeTo = 0; }
   this.opening = function () { game.go(function () { wait(game.scene('court')).then(opening); }); };
   function wait(p) { game.loading = true; return p.then(function (S) { game.loading = false; return S; }, function (e) { game.loading = false; game.fail = true; throw e; }); }
   /* شاشة اختيار المستوى */
