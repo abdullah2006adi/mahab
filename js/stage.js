@@ -22,7 +22,7 @@ MR.Stage = (function () {
       if (l.ember > 0) l.ember = Math.max(l.ember, 0);
       if (l.smoky && l.lit && !l.out && R() < dt * 9) puff(st, l, 1);
     }
-    var B = st.band ? st.band() : null; if (B && !B.polar) st.gb = [B.dx, B.dy, B.f, B.band]; st.gk = (st.gk || 0) + ((B && !B.polar ? 1 : 0) - (st.gk || 0)) * Math.min(1, dt * 2.2); // الموج على الماء يتبع مقدمة الهبّة ثم يهدأ
+    var B = st.band ? st.band() : null; if (B && !B.polar) st.gb = [B.dx, B.dy, B.f, B.band]; if (B && B.polar) st.gp = [B.f % 6.28318, B.rot, B.A, B.dbl ? 1 : 0]; st.gk = (st.gk || 0) + ((B ? 1 : 0) - (st.gk || 0)) * Math.min(1, dt * 2.2); // الموج على الماء يتبع مقدمة الهبّة ثم يهدأ
     dust(st, dt); ribbons(st, dt); parts(st, dt); if (st.rain > .01 || st.drops && st.drops.length) rain(st, dt); st.flash *= Math.exp(-dt * 5); st.shake *= Math.exp(-dt * 6);
     st.shields.forEach(function (s) { s.k += ((s.on ? 1 : 0) - s.k) * Math.min(1, dt * (s.on ? 16 : 11)); });
   }
@@ -77,7 +77,7 @@ MR.Stage = (function () {
     var O = { base: st.base * (o.base || 1), time: t, flash: st.flash, moon: st.moon, dawn: st.dawn, sway: [(d1[0] - d0[0]) / bw * .10 * fw, -(d0[1] - d1[1]) / bh * .10 * fw - .004 * fw, .0016 + .0055 * fw, 0] };
     if (S.mir && MR.quality.mir !== 0) mirror(st, O);
     FX.begin(bw, bh); SC.draw(S, O);
-    if (S.mir && MR.quality.mir !== 0) FX.wet(S, t, st.gb, st.gk);
+    if (S.mir && MR.quality.mir !== 0) FX.wet(S, t, st.gb, st.gk, st.gp, st.rain);
     var M = SC.mat(S);
     if (st.flags.length) { st.flags.forEach(function (f, i) { FX.pennant(f.p, f.h, f.l, f.w, st.dir, Math.min(1.1, fw * 1.15 + .02), t + i * 1.7, f.c, Math.min(.9, light(st, f.p[0], f.p[1]) * .35) + .12); }); FX.flushTris(M); }
     if (st.under) st.under(M);

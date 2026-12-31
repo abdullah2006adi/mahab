@@ -65,13 +65,14 @@ MR.FX = (function () {
     // الإعداد الأخف: التلوين نفسه داخل الخطوة السابقة، بلا مرور إضافي ولا انفصال ألوان
     pgl = G.program(Q, FIN.replace('void main(){ vec3 c=aa(v);', GU + GF + 'void main(){ vec3 c=aa(v);').replace('gl_FragColor=vec4(c,1.); }', 'gl_FragColor=vec4(grade(c,v,texture2D(tK,v).r),1.); }'));
     /* الأرض المبتلة: برك حادة ومواضع رطبة باهتة، تموّجها الريح حيث تمر */
-    pw = G.program(Q, NOISE + ['varying vec2 v; uniform sampler2D tW,tR,tS; uniform vec4 uFit,uG; uniform vec3 uH0,uH1,uH2,uCam; uniform float uT,uGk,uK;',
+    pw = G.program(Q, NOISE + ['varying vec2 v; uniform sampler2D tW,tR,tS; uniform vec4 uFit,uG; uniform vec3 uH0,uH1,uH2,uCam; uniform float uT,uGk,uK,uRn; uniform vec4 uP;',
       'void main(){ vec2 u=uFit.xy*vec2(1.,-1.)+vec2(0.,1.)+(v-.5)*uFit.zw*vec2(1.,-1.); vec3 w=texture2D(tW,u).rgb; if(w.r<.04) discard;',
       ' vec3 I=vec3(u.x*2.-1.,1.-u.y*2.,1.); float pz=dot(uH2,I); vec2 p=vec2(dot(uH0,I),dot(uH1,I))/pz; float D=length(uCam-vec3(p,0.)),c=uCam.z/D;',
       ' float fr=.42+.74*pow(1.-c,1.3),pud=smoothstep(.545,.625,w.r),damp=smoothstep(.15,.52,w.r); vec2 n=(w.gb*2.-1.);',
-      ' float s=dot(p,uG.xy),g=smoothstep(uG.z+.1,uG.z-.6,s)*smoothstep(uG.z-uG.w-1.6,uG.z-uG.w+.4,s)*uGk;',
-      ' vec2 q=p*3.4-uG.xy*uT*(.35+.0*g); vec2 r=vec2(ns(q+vec2(0.,uT*.31))-.5,ns(q*1.13+vec2(19.,-uT*.27))-.5)+.55*vec2(ns(q*2.7-uG.xy*uT*.9)-.5,ns(q*2.7+vec2(7.,uT*.6))-.5);',
-      ' float s2=dot(p,uG.xy*.86+vec2(-uG.y,uG.x)*.5); float cr=(sin(s*37.-uT*19.+(ns(p*2.6+uT*.5)-.5)*9.)*.55+sin(s2*58.-uT*26.+(ns(p*4.1-uT*.3)-.5)*8.)*.45)*(.35+1.1*ns(p*1.3-uG.xy*uT*1.1)); r=r*(.16+.62*g)+vec2(.35,1.)*cr*.17*g;',
+      ' vec2 gd=uG.xy; float s,g,s2; if(uP.y!=0.){ float an=atan(p.y,p.x),rr=max(length(p),.4),pr=uP.w>.5?3.14159:6.28318,ph=mod((uP.x-an)*uP.y,pr); gd=uP.y*vec2(-p.y,p.x)/rr; s=an*uP.y*4.; s2=an*uP.y*(200./58.)+.5*rr; g=smoothstep(0.,.10,ph)*smoothstep(uP.z,uP.z*.55,ph)*uGk; } else { s=dot(p,gd); s2=dot(p,gd*.86+vec2(-gd.y,gd.x)*.5); g=smoothstep(uG.z+.1,uG.z-.6,s)*smoothstep(uG.z-uG.w-1.6,uG.z-uG.w+.4,s)*uGk; }',
+      ' vec2 q=p*3.4-gd*uT*.35; vec2 r=vec2(ns(q+vec2(0.,uT*.31))-.5,ns(q*1.13+vec2(19.,-uT*.27))-.5)+.55*vec2(ns(q*2.7-gd*uT*.9)-.5,ns(q*2.7+vec2(7.,uT*.6))-.5);',
+      ' float cr=(sin(s*37.-uT*19.+(ns(p*2.6+uT*.5)-.5)*9.)*.55+sin(s2*58.-uT*26.+(ns(p*4.1-uT*.3)-.5)*8.)*.45)*(.35+1.1*ns(p*1.3-gd*uT*1.1)); r=r*(.16+.62*g)+vec2(.35,1.)*cr*.17*g;',
+      ' if(uRn>.01) for(int k=0;k<2;k++){ float f=k==0?1.7:2.6; vec2 z=p*f+float(k)*7.3,c0=floor(z); float h=h1(c0+float(k)*3.1),tt=uT*(1.1+.5*h)+h*9.,n0=floor(tt),e=fract(tt); if(h1(c0+n0*.37)<uRn*.85){ vec2 o0=vec2(h1(c0+n0*1.7),h1(c0+n0*2.3+4.))*.5+.25,dv=z-c0-o0; float dl=length(dv)+1e-4,R0=e*.42; r+=dv/dl*sin((dl-R0)*46.)*exp(-pow((dl-R0)*11.,2.))*(1.-e)*.85*smoothstep(.5,.40,dl); } }', // حلقات قطر المطر في البرك
       ' vec2 o=r*vec2(.0085,.0150)*(15./D)+n*vec2(.010,.016)*(1.-pud)*(15./D)+n*.0010;',
       ' vec3 a=texture2D(tR,v+o).rgb,b=texture2D(tS,v+o*1.4).rgb; vec3 e=mix(b,a,pud*(1.-.35*g)); float k=min(.94,fr*(pud*1.02+(1.-pud)*damp*.36))*uK;',
       ' float rim=smoothstep(.47,.55,w.r)*(1.-pud),dk=damp*.30+pud*.20+rim*.08; e*=1.-.10*pud; e*=1.+(cr*.17*g+r.y*.26)*pud; e+=vec3(.80,.88,1.)*pow(max(cr,0.),4.)*.10*g*pud; gl_FragColor=vec4(e*k,1.-(1.-dk)*(1.-k)); }'].join('\n'));
@@ -115,7 +116,7 @@ MR.FX = (function () {
   function mirrorOn() { var k = MR.quality.mir === undefined ? .5 : MR.quality.mir; if (!T.m) { var w = Math.max(2, Math.round(T.w * k)), h = Math.max(2, Math.round(T.h * k)), q = Math.max(2, Math.round(w * .4)), r = Math.max(2, Math.round(h * .4)); T.m = G.target(w, h); T.m2 = G.target(w, h); T.s = G.target(q, r); T.st = G.target(q, r); } T.cw = T.m.w; T.ch = T.m.h; G.to(T.m); return T.m; }
   function mirrorOff() { // نسخة مموّهة ممدودة عموديًا للمواضع الرطبة
     G.blend('none'); G.to(T.s); G.use(pcopy, { t: T.m }); G.quad(pcopy); for (var i = 0; i < 2; i++) { G.to(T.st); G.use(pblur, { t: T.s, d: [.9 / T.s.w, 0] }); G.quad(pblur); G.to(T.s); G.use(pblur, { t: T.st, d: [0, (i ? 3.4 : 1.7) / T.s.h] }); G.quad(pblur); } T.cw = T.w; T.ch = T.h; G.to(T.a); }
-  function wet(S, t, g, k) { var R = S.mir, h = S.hom; G.blend('over'); G.use(pw, { tW: R.wet, tR: T.m, tS: T.s, uFit: S.fit, uG: g || [1, 0, -99, 1], uGk: k || 0, uH0: h[0], uH1: h[1], uH2: h[2], uCam: S.meta.cam, uT: t % 600, uK: 1 }); G.quad(pw); }
+  function wet(S, t, g, k, pl, rn) { var R = S.mir, h = S.hom; G.blend('over'); G.use(pw, { tW: R.wet, tR: T.m, tS: T.s, uFit: S.fit, uG: g || [1, 0, -99, 1], uGk: k || 0, uH0: h[0], uH1: h[1], uH2: h[2], uCam: S.meta.cam, uT: t % 600, uK: 1, uP: pl || [0, 0, 1, 0], uRn: rn || 0 }); G.quad(pw); }
   /* ---- مجمّع اللوحات الصغيرة (بكسل الشاشة) */
   function push(B, x, y, l, c, t) { var d = B.d, i = B.n * B.stride; d[i] = x / T.cw * 2 - 1; d[i + 1] = 1 - y / T.ch * 2; d[i + 2] = l[0]; d[i + 3] = l[1]; d[i + 4] = c[0]; d[i + 5] = c[1]; d[i + 6] = c[2]; d[i + 7] = c[3]; d[i + 8] = t[0]; d[i + 9] = t[1]; B.n++; }
   function sprite(x, y, r, c, type, seed, rot) {
