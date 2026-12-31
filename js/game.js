@@ -21,7 +21,7 @@ MR.Game = function (glc, uic) {
   };
   this.draw = function () {
     if (!self.cur) return; SC.fit(self.cur.st.S, W, H); self.cur.draw(W, H); self.wait = self.loading ? (self.wait || 0) + 1 : 0;
-    FX.finish(RW, RH, { t: self.time, dim: Math.max(self.fade, self.paused ? .55 : 0), vig: self.cur.vig, sat: self.cur.sat, tint: self.cur.tint, dk: self.cur.dk, dark: !(self.cur.st && self.cur.st.S.meta.env) });
+    FX.finish(RW, RH, { t: self.time, dim: Math.max(self.fade, self.paused ? .55 : 0), vig: self.cur.vig, sat: self.cur.sat, tint: self.cur.tint, dk: self.cur.dk, dark: !(self.cur.st && (self.cur.st.S.meta.env || self.cur.st.S.meta.day)) });
     SC.fit(self.cur.st.S, W, H); UI.begin(); self.hot = []; if (self.fade < .98) { UI.x.globalAlpha = 1; if ((self.pa || 0) < .5) self.cur.ui(); self.hud(); if (self.fade > .02) { UI.x.save(); UI.x.globalCompositeOperation = 'destination-out'; UI.x.globalAlpha = self.fade; UI.x.fillStyle = '#000'; UI.x.fillRect(0, 0, W, H); UI.x.restore(); } }
     if (self.wait > 12) loading();
   };

@@ -110,7 +110,7 @@ MR.Stage = (function () {
     FX.mirrorOff();
   }
   function drawDust(st, k) {
-    var dk = st.dk || 1, S = st.S, i, d, P, Q, g, a; for (i = 0; i < st.puffs.length; i++) { d = st.puffs[i]; if (d.a < .03) continue; P = SC.project(S, d.x, d.y, d.z); g = Math.min(1.5, light(st, d.x, d.y)); a = d.a * .16; FX.sprite(P[0], P[1], P[2] * (.75 + .7 * d.s), [(AMB[0] * 2.0 + .62 * g) * a, (AMB[1] * 2.0 + .33 * g) * a, (AMB[2] * 2.0 + .10 * g) * a, a * .30], 1, d.s, d.r + st.t * .4); }
+    var dk = st.dk || 1, S = st.S, i, d, P, Q, g, a; for (i = 0; i < st.puffs.length; i++) { d = st.puffs[i]; if (d.a < .03) continue; P = SC.project(S, d.x, d.y, d.z); g = Math.min(1.5, light(st, d.x, d.y)); a = d.a * .16 * (st.pk || 1); FX.sprite(P[0], P[1], P[2] * (.75 + .7 * d.s), [(AMB[0] * 2.0 + .62 * g) * a, (AMB[1] * 2.0 + .33 * g) * a, (AMB[2] * 2.0 + .10 * g) * a, a * .30], 1, d.s, d.r + st.t * .4); }
     for (i = 0; i < st.dust.length; i++) {
       d = st.dust[i]; g = Math.min(2.2, light(st, d.x, d.y)); a = d.a * .46 * dk + .055 * (.3 + g) * (d.s > .55 ? 1 : 0); if (a < .012) continue; P = SC.project(S, d.x, d.y, d.z);
       var c = [(AMB[0] * 2.3 + .80 * g) * a, (AMB[1] * 2.3 + .47 * g) * a, (AMB[2] * 2.3 + .17 * g) * a, 0], sp = Math.hypot(d.vx, d.vy);

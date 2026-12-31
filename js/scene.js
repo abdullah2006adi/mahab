@@ -19,7 +19,7 @@ MR.Scene = (function () {
       ' float L=(dot(a*a,uL0)+dot(c*c,uL1)+dot(d*d,uL2))*uS.y;',
       ' vec4 wx=exp(-pow((vec4(u.x)-uWinX)*7.,vec4(2.))); float w=m.b*m.b*uS.z*dot(uWin,wx); w=w/(1.+.42*w); vec3 wc=mix(tint,vec3(1.40,.62,.17),.55);',
       ' if(uCity.y>0.) w=0.; vec3 col=b+tint*L*(1.-.75*uCity.x)+wc*w;',
-      ' if(uCity.y>0.){ float sk=smoothstep(.5,.95,texture2D(tM,u).b); vec2 g=u*vec2(190.,119.),c0=floor(g); float r=h(c0); vec2 o=vec2(h(c0+3.1),h(c0+7.7))*.7+.15; float st=step(.90,r)*smoothstep(.13,.0,length(fract(g)-o))*(.35+.65*h(c0+1.7))*(.75+.25*sin(uTime*(1.+3.*h(c0+9.))+r*80.)); col+=vec3(.55,.66,.9)*st*sk*(1.-uCity.x)*smoothstep(.45,.05,u.y)*.55; vec3 dn=texture2D(tD,u).rgb; dn=dn*dn*uCity.z; col=mix(col,dn,smoothstep(0.,1.,uCity.x)); }',
+      ' if(uCity.y>0.){ vec3 dn=texture2D(tD,u).rgb; dn=dn*dn*uCity.z; col=mix(col,dn,smoothstep(0.,1.,uCity.x)); }',
       ' col=aces(col); col=pow(col,vec3(1./2.2));',
       ' col+=(h(v*917.+fract(uTime))-.5)/255.*1.6;',
       ' gl_FragColor=vec4(col,1.); }'].join('\n'));

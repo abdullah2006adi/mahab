@@ -27,7 +27,7 @@ MR.Flow = function (game) {
   /* يبدأ مستوى؛ hero شعلة قادمة من الافتتاح فلا يحتاج إلى انتقال معتم */
   this.play = function (k, hero) {
     cur = k; if (hero) { begin(game.cur.st.S, hero); return; }
-    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { begin(S); game.fadeTo = 0; }); });
+    game.go(function () { wait(game.scene(LV[k].scene)).then(function (S) { if (cur !== k) return; begin(S); game.fadeTo = 0; }); }); // طلب أحدث ألغى هذا
   };
   function begin(S, hero) { var lv = new (LV[cur].make())(game, S, C[cur]); lv.name = LV[cur].name; game.cur = lv; lv.start(hero); }
   function done(lv) {

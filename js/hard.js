@@ -1,11 +1,11 @@
 /* المستوى الصعب: الفنار. ذراع ريح تدور، والمعيار يتغير، فما تركته قبل قليل قد تحميه الآن */
 MR.Hard = function (game, scene, qs) {
   var ST = MR.Stage, WD = MR.Wind, SC = MR.Scene, UI = MR.UI, AU = MR.Audio, FX = MR.FX, SM = MR.Storm, SP = scene.meta.spots, self = this;
-  var st = this.st = ST.create(scene, { base: 1.7, area: [-6.1, 6.1, -5.8, 5.6], flags: [] }); st.floor = 5.95; st.rain = .4; st.dk = .8;
+  var st = this.st = ST.create(scene, { base: scene.meta.env ? 1.12 : 1.7, area: [-6.1, 6.1, -5.8, 5.6], flags: [] }); st.floor = 5.95; st.rain = .4; st.dk = scene.meta.env ? .36 : .8; st.pk = scene.meta.env ? .20 : 1;
   var sh = { x: 0, y: -4.4, dx: 1, dy: 0, k: 0, on: false, w: 0, sz: SM.K.sz }, s2 = { x: 0, y: 4.4, dx: -1, dy: 0, k: 0, on: false, w: 0, sz: SM.K.sz }; st.shields = [sh, s2];
   var turns = []; qs.forEach(function (q, i) { q.criteria.forEach(function (c, j) { turns.push({ q: q, qi: i, c: j, text: c, first: j === 0, last: j === q.criteria.length - 1 }); }); });
   var idx = 0, phase = '', pt = 0, S = null, dl = null, pend = null, tab = { q: '', a: 0, s: 0 }, slow = 0, cast = null, gate = this.gate = new MR.Gate(game, { y: .60, go: 'أطلق العاصفة', text: 'اقرأ المعيار والعبارات، ثم انقر لتهب العاصفة', soon: 'العاصفة قادمة' }), order = 0, hintA = 0, hint = '', beam = 0, bk = 0, bolt = 5, lens = .8, twin = 0, lampsOf = -1;
-  this.hud = true; this.count = turns.length; this.index = function () { return idx; }; this.score = { sum: 0, total: 0, rescue: 0, twin: 0, right: [], review: [], g: [] }; this.vig = .95;
+  this.hud = true; this.count = turns.length; this.index = function () { return idx; }; this.score = { sum: 0, total: 0, rescue: 0, twin: 0, right: [], review: [], g: [] }; this.vig = scene.meta.env ? .55 : .95;
   function set(p) { phase = self.phase = p; pt = 0; }
   function plan(i) { var q = qs[i]; cast = SM.cast(q.items, q.criteria.length, SP.length); return SM.dealer(SP, cast, q.criteria.length, Math.random); }
   this.start = function () { idx = 0; pend = plan(0); set('deal'); };
@@ -23,7 +23,7 @@ MR.Hard = function (game, scene, qs) {
     var real = dt; if (slow > 0) { slow -= real; dt *= .40; } pt += dt; hint = ''; tab.s += (1 - tab.s) * Math.min(1, dt * 4); tab.a = Math.min(1, tab.a + dt * 2.5);
     if (pend) { var r = pend(); if (r) { dl = r; dl.cast = cast; pend = null; } }
     st.lamps = st.lamps.filter(function (l) { if (!l.gone) return true; l.la = Math.max(0, l.la - dt * 3); l.lit = false; l.ember *= Math.exp(-dt * 3); return l.la > 0 || l.k > .02 || l.ember > .02; });
-    var L = live(), T = turns[idx]; L.forEach(function (l) { l.na = Math.max(0, Math.min(1, (l.na || 0) + (l.note ? dt * 4 : -dt * 4))); l.dir = st.dirAt(l.x, l.y); });
+    var L = live(), T = turns[idx]; L.forEach(function (l) { if (phase !== 'beam' && l.la < 1) l.la = Math.min(1, l.la + dt * 3); l.na = Math.max(0, Math.min(1, (l.na || 0) + (l.note ? dt * 4 : -dt * 4))); l.dir = st.dirAt(l.x, l.y); });
     if (phase === 'deal' && dl && !pend && pt > .5) begin();
     else if (phase === 'beam') { // شعاع الفنار يمر على القناديل فيضيئها
       bk += (1 - bk) * Math.min(1, dt * 4); beam += dt * 3.0; gate.update(dt, false); L.forEach(function (l) { var a = Math.atan2(l.y, l.x); if (a < 0) a += 6.283; if (!l.lk && beam > a) { l.lk = true; if (!l.lit || l.out) { AU.play('ignite', l.x / 6); ST.sparks(st, l.x, l.y, st.wick + .2, 10, .9); } l.lit = true; l.out = false; l.h = 1; l.ember = 0; } if (l.lk) l.la = Math.min(1, l.la + dt * 3); }); if (beam > 6.6) set('calm');
@@ -55,7 +55,7 @@ MR.Hard = function (game, scene, qs) {
       var gk = .30 + .5 * gate.k(), z; for (z = 0; z < (S.dbl ? 2 : 1); z++) for (var v = 0; v < 5; v++) { var ph = (st.t * .55 + v / 5) % 1, c0 = SM.front(S) + z * Math.PI + S.rot * (ph * 1.0 - .55), al = Math.sin(ph * Math.PI) * gk, w0 = S.rot * .11; chev(c0, w0, al); }
       FX.flushTris(M); return;
     }
-    if (phase !== 'storm' || S.pw < .02) return; var A = SM.K.A, n = 12; for (var q = 0; q < (S.dbl ? 2 : 1); q++) { var f = SM.front(S) + q * Math.PI; for (var i = -3; i < n; i++) { var a = f - S.rot * A * i / n, b = f - S.rot * A * (i + 1) / n, ka = K(i / n) * S.pw, kb = K((i + 1) / n) * S.pw; quad(M, a, b, 1.5, 6.0, [.20, .30, .46], ka, kb); } } FX.flushTris(M);
+    if (phase !== 'storm' || S.pw < .02) return; var A = SM.K.A, n = 12; for (var q = 0; q < (S.dbl ? 2 : 1); q++) { var f = SM.front(S) + q * Math.PI; for (var i = -3; i < n; i++) { var a = f - S.rot * A * i / n, b = f - S.rot * A * (i + 1) / n, ka = K(i / n) * S.pw, kb = K((i + 1) / n) * S.pw; quad(M, a, b, 1.5, 6.0, scene.meta.env ? [.13, .20, .30] : [.20, .30, .46], ka, kb); } } FX.flushTris(M);
     function K(u) { return u < 0 ? .10 * Math.max(0, 1 + u * 4) : (.80 * Math.pow(1 - u, 1.5) + .12) * (u > .98 ? 0 : 1); }
   };
   function chev(a, w, k) { // سهم مقوّس على حافة الحلقة

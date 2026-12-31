@@ -1,10 +1,10 @@
 /* المستوى المتوسط: الأسطح. الشعلة تميل مع الريح فتشعل ما تميل إليه: افتح لها طريق الصواب، وسُدّ عنها طريق الخطأ */
 MR.Medium = function (game, scene, qs) {
   var ST = MR.Stage, WD = MR.Wind, SC = MR.Scene, UI = MR.UI, AU = MR.Audio, SP = scene.meta.spots, FX = MR.FX, SR = MR.Spread, self = this;
-  var st = this.st = ST.create(scene, { base: 1.25, area: [-8.4, 8.4, -5.2, 4.6], flags: [{ p: [-2.70, 5.30, 2.35], h: 1.15, l: 1.5, w: .5, c: [.92, .30, .16] }, { p: [3.25, 4.12, 2.65], h: 1.15, l: 1.5, w: .5, c: [.92, .30, .16] }] });
+  var st = this.st = ST.create(scene, { base: scene.meta.env ? 1.2 : 1.25, area: [-8.4, 8.4, -5.2, 4.6], flags: scene.meta.env ? [] : [{ p: [-2.70, 5.30, 2.35], h: 1.15, l: 1.5, w: .5, c: [.92, .30, .16] }, { p: [3.25, 4.12, 2.65], h: 1.15, l: 1.5, w: .5, c: [.92, .30, .16] }] });
   var sh = { x: 0, y: -1.2, dx: 1, dy: 0, k: 0, on: false, w: 0, sz: SR.K.sz }; st.shields = [sh]; st.dk = .5;
   var idx = 0, phase = '', pt = 0, S = null, dl = null, tab = { q: '', a: 0, s: 0 }, slow = 0, pw = 0, order = 0, hintA = 0, hint = '', LIM = 60, cast = null, gate = this.gate = new MR.Gate(game, { text: 'اقرأ الموقف والعبارات، ثم انقر لتهب الريح' }), hold = 0, twin = 0, tips = 0, pend = null, winK = 0;
-  this.hud = true; this.count = qs.length; this.index = function () { return idx; }; this.score = { sum: 0, total: 0, rescue: 0, twin: 0, right: [], review: [], g: [] };
+  this.hud = true; if (scene.meta.env) this.vig = .42; this.count = qs.length; this.index = function () { return idx; }; this.score = { sum: 0, total: 0, rescue: 0, twin: 0, right: [], review: [], g: [] };
   function set(p) { phase = self.phase = p; pt = 0; }
   /* توزيع القناديل يُحسب محاولة واحدة في كل إطار، فلا تتوقف الحركة */
   function plan(i) { var q = qs[i], f = qs.length > 1 ? i / (qs.length - 1) : 0; cast = MR.some(q.items, i === 0 ? 4 : 5); return SR.dealer(SP, ['src'].concat(cast.map(function (x) { return x.ok ? 'ok' : 'no'; })), { centres: [0, 1, 4, 5], om: .19 + .05 * f, hand: { v: 2.6, re: .55 } }, Math.random); }
