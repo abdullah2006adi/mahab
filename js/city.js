@@ -28,7 +28,7 @@ MR.City = function (game, S, o) {
     if (!c) UI.tag('اختر المستوى', W / 2, 194 * u, A, '#ffe9c4', 19);
     if (c) UI.link('night', 'ليلة جديدة', W / 2, 192 * u, F.reset, A);
   };
-  function tools() { game.tool('sound', 0, AU.on ? 'sound' : 'mute', game.sound, A); game.tool('edit', 1, 'edit', function () { if (F.teacher) F.teacher(); }, A); if (game.canFull) game.tool('full', -1, 'full', game.full, A); }
+  function tools() { game.tool('sound', 0, AU.on ? 'sound' : 'mute', game.sound, A); if (F.teacher) { var ed = UI.sm ? [84, 44] : [74, 40]; UI.pillLink('edit', 'تعديل الأسئلة', ed[0] * UI.u, ed[1] * UI.u, F.teacher, A); } if (game.canFull) game.tool('full', -1, 'full', game.full, A); }
   /* الهاتف: ثلاث بطاقات كبيرة، على كل واحدة صورة مشهدها، فتُعرف المستويات الثلاثة من أول نظرة */
   function small() {
     var u = UI.u, W = UI.W, H = UI.H, c = st.dawn > .5, R = K.filter(F.ready), gap = 22 * u, bw = Math.min(388 * u, (W - 40 * u - 2 * gap) / 3), bh = Math.min(H - 168 * u, bw * 1.06), y = H - bh / 2 - 16 * u;

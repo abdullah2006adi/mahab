@@ -13,12 +13,13 @@ MR.Hard = function (game, scene, qs) {
   function begin() {
     var T = turns[idx]; if (lampsOf !== T.qi) { st.lamps.forEach(function (l) { l.gone = true; l.note = ''; }); dl.cast.forEach(function (x, i) { var l = ST.lamp(SP[dl.pos[i]], x.t, true, ''); l.si = dl.pos[i]; l.tags = x.tags; l.h = 0; l.min = 1; st.lamps.push(l); }); lampsOf = T.qi; }
     var o = dl.turns[T.c]; S = SM.make(o); live().forEach(function (l, i) { l.ok = o.truth[i]; l.note = ''; l.saved = false; l.done = false; l.lk = false; });
-    tab = { q: 'استر: ' + T.text, a: 0, s: 0 }; order = 0; beam = -.9; gate.reset(); set('beam'); if (idx > 0) AU.play('stone');
+    tab = { q: asks(T.text) ? T.text : 'استر: ' + T.text, a: 0, s: 0 }; order = 0; beam = -.9; gate.reset(); set('beam'); if (idx > 0) AU.play('stone');
   }
   st.wind = function (x, y) { return phase === 'storm' ? Math.max(.10, SM.arm(S, x, y)) : .10; };
   st.dirAt = function (x, y) { if (S && phase === 'storm') return SM.dir(S, x, y); var r = Math.hypot(x, y) || 1; return [-y / r, x / r]; };
   st.band = function () { return phase === 'storm' && S.pw > .2 ? { polar: true, f: SM.front(S), rot: S.rot, A: SM.K.A, dbl: S.dbl } : null; };
-  function why(l) { var T = turns[idx], k = l.tags.filter(function (t) { return t > 0 && t !== T.c + 1; })[0]; return l.ok ? 'هذا ' + T.text : k ? 'هذا ' + T.q.criteria[k - 1] : 'ليس ' + T.text; }
+  function asks(t) { return /[؟?]\s*$/.test(t); } // كُتب سؤالًا لا وصفًا، فلا يُقال «هذا ما أركان الصلاة؟»
+  function why(l) { var T = turns[idx]; if (asks(T.text)) return l.ok ? 'هذه إجابة صحيحة' : 'ليست إجابة هذا السؤال'; var k = l.tags.filter(function (t) { return t > 0 && t !== T.c + 1; })[0]; return l.ok ? 'هذا ' + T.text : k ? 'هذا ' + T.q.criteria[k - 1] : 'ليس ' + T.text; }
   this.update = function (dt) {
     var real = dt; if (slow > 0) { slow -= real; dt *= .40; } pt += dt; hint = ''; tab.s += (1 - tab.s) * Math.min(1, dt * 4); tab.a = Math.min(1, tab.a + dt * 2.5);
     if (pend) { var r = pend(); if (r) { dl = r; dl.cast = cast; pend = null; } }

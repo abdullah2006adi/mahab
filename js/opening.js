@@ -39,10 +39,10 @@ MR.Opening = function (game, scene, o) {
   this.ui = function () {
     var u = UI.u, W = UI.W, H = UI.H, x = UI.x;
     if (A > .01) {
-      var sm = UI.sm, y = H * (sm ? .27 : .30), by = H * (sm ? .72 : .80); UI.logo(W / 2, y - 6 * u, 520 * u, A); UI.text(o.sub, W / 2, y + 106 * u, 27 * u, '#ffe6bd', 'b', 600, A, 'rgba(0,0,0,.8)');
-      UI.cta('start', 'ابدأ', W / 2, by, (sm ? 300 : 250) * u, function () { if (o.seen) o.start(); else self.blow(); }, A); if (o.seen && A > .5) UI.link('how', 'كيف ألعب؟', W / 2, by + (sm ? 88 : 66) * u, self.blow, A);
-      // ما دامت شاشة البلدة غائبة، فأزرارها هنا: الصوت، والقلم للأسئلة، وملء الشاشة
-      if (o.tools && A > .5) { game.tool('sound', 0, MR.Audio.on ? 'sound' : 'mute', game.sound, A); game.tool('edit', 1, 'edit', function () { if (game.flow.teacher) game.flow.teacher(); }, A); if (game.canFull) game.tool('full', -1, 'full', game.full, A); }
+      var sm = UI.sm, y = H * (sm ? .255 : .285), by = H * (sm ? .635 : .70); UI.logo(W / 2, y - 6 * u, 520 * u, A); UI.text(o.sub, W / 2, y + 106 * u, 27 * u, '#ffe6bd', 'b', 600, A, 'rgba(0,0,0,.8)');
+      UI.cta('start', 'ابدأ', W / 2, by, (sm ? 300 : 250) * u, function () { if (o.seen) o.start(); else self.blow(); }, A); if (o.seen && A > .5) UI.link('how', 'كيف ألعب؟', W / 2, by + (sm ? 172 : 156) * u, self.blow, A);
+      // ما دامت شاشة البلدة غائبة، فأزرارها هنا: الصوت، وتعديل الأسئلة، وملء الشاشة
+      if (o.tools && A > .5) { game.tool('sound', 0, MR.Audio.on ? 'sound' : 'mute', game.sound, A); if (game.flow.teacher) UI.cta('edit', 'تعديل الأسئلة', W / 2, by + (sm ? 91 : 86) * u, (sm ? 262 : 230) * u, game.flow.teacher, A, true); if (game.canFull) game.tool('full', -1, 'full', game.full, A); }
     }
     if (phase === 'teach' && gh.on) { // أثر الإصبع
       var T = SC.project(scene, gh.x, gh.y, .95), f = (pt * .55) % 1, e = f < .7 ? WD.sst(0, .7, f) : 1, sx = T[0] - 250 * u, sy = T[1] + 170 * u, fx = sx + (T[0] - sx) * e, fy = sy + (T[1] - sy) * e - Math.sin(e * Math.PI) * 26 * u + (game.touch ? UI.hand() : 0), al = Math.min(1, f * 8) * Math.min(1, (1 - f) * 5);
