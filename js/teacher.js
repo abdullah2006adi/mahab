@@ -1,8 +1,8 @@
-/* لوحة «تعديل الأسئلة»: لكل سؤال خانته، وبجانبها الإجابات الصحيحة وتحتها غير الصحيحة، وإدراج قائمة من إكسل */
+/* لوحة «تعديل الأسئلة»: سطر لكل سؤال، فيه السؤال ثم إجاباته الصحيحة ثم غير الصحيحة، وإدراج قائمة من إكسل */
 MR.Teacher = function (game, flow) {
   var $ = function (id) { return document.getElementById(id); }, box = $('edit'), body = $('qbody'), list = $('qlist'), P = MR.platform.store, CT = MR.Content, SH = MR.Sheet, ORIG = MR.QUESTIONS.trim(), M = null, tab = 'easy', was = '', timer = 0, pend = null, undo = null, warned = false, fresh = {};
   if (!box) return;
-  var KS = ['easy', 'medium', 'hard'], NAME = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' }, HINT = { easy: '', medium: '', hard: 'في الصعب تبقى القناديل نفسها ويتغير السؤال عليها. فبجانب كل إجابة أرقام: أضئ رقم السؤال الذي تصح فيه.' };
+  var KS = ['easy', 'medium', 'hard'], NAME = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' }, HINT = { easy: '', medium: '', hard: 'في الصعب تبقى القناديل نفسها ويتغير السؤال عليها. أضئ تحت كل إجابة رقم السؤال الذي تصح فيه.' };
   function esc(s) { return String(s === undefined ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function nq(n) { return n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : n < 11 ? n + ' أسئلة' : n + ' سؤالًا'; }
   function has(s) { return !!CT.one(s); }
@@ -12,34 +12,45 @@ MR.Teacher = function (game, flow) {
   function dkey() { return 'draft.' + MR.qKey(); }
 
   /* ـــ الرسم ـــ */
-  function tip(t) { return CT.words(t) > 6 ? 'طويلة على القنديل. ست كلمات فأقل أوضح.' : /[﴿﴾]/.test(t) ? 'الآية مكانها اللوح لا القنديل.' : ''; }
-  function answer(i, g, j, x, nc) {
-    var p = g + '.' + j, h = '<div class="a" data-g="' + g + '" data-j="' + j + '"><div class="r"><input data-p="' + p + '.t" value="' + esc(x.t) + '" placeholder="' + (g === 'ok' ? 'إجابة صحيحة' : 'إجابة غير صحيحة') + '" aria-label="' + (g === 'ok' ? 'إجابة صحيحة ' : 'إجابة غير صحيحة ') + (j + 1) + '" enterkeyhint="next" autocomplete="off">';
-    if (tab === 'hard') { if (g === 'ok' && nc > 1) for (var k = 1; k <= nc; k++) h += '<button type="button" class="tg' + (x.g && x.g.indexOf(k) >= 0 ? ' on' : '') + '" data-a="tag" data-k="' + k + '" aria-pressed="' + !!(x.g && x.g.indexOf(k) >= 0) + '" aria-label="تصح في السؤال ' + k + '">' + k + '</button>'; }
-    else h += '<button type="button" class="y' + (has(x.w) ? ' on' : '') + '" data-a="why">السبب</button>';
-    h += '<button type="button" class="x" data-a="del" aria-label="احذف هذه الإجابة">×</button></div>'; if (tab !== 'hard' && x.s) h += '<input class="w" data-p="' + p + '.w" value="' + esc(x.w) + '" placeholder="السبب: سطر قصير يظهر بعد الهبّة (اختياري)" aria-label="السبب" enterkeyhint="next" autocomplete="off">';
-    var t = tip(x.t); return h + '<small' + (t ? '' : ' hidden') + '>' + t + '</small></div>';
+  var MIN = 3; // خانات كل جهة: ثلاث صحيحة وثلاث غير صحيحة على سطر واحد، وما زاد ينزل تحتها
+  function tip(t) { return CT.words(t) > 6 ? 'أطول من ست كلمات' : /[﴿﴾]/.test(t) ? 'الآية مكانها اللوح' : ''; }
+  function spare(k, g) { return k === 'hard' ? { t: '', g: g === 'ok' ? [1] : [] } : { t: '', w: '' }; }
+  function pad(k, q) { ['ok', 'no'].forEach(function (g) { var a = q[g]; while (a.length > MIN && !has(a[a.length - 1].t)) a.pop(); while (a.length < MIN) a.push(spare(k, g)); }); return q; }
+  function field(p, v, ph, al, cls) { return '<textarea rows="1" data-p="' + p + '"' + (cls ? ' class="' + cls + '"' : '') + ' placeholder="' + ph + '" aria-label="' + al + '" enterkeyhint="next" autocomplete="off">' + esc(v) + '</textarea>'; }
+  function answer(g, j, x, nc) {
+    var ok = g === 'ok', t = tip(x.t), h = '<label class="a ' + g + '" data-g="' + g + '" data-j="' + j + '">' + field(g + '.' + j + '.t', x.t, ok ? 'صحيحة' : 'غير صحيحة', (ok ? 'إجابة صحيحة ' : 'إجابة غير صحيحة ') + (j + 1));
+    if (ok && nc > 1) { h += '<span class="tgs">'; for (var k = 1; k <= nc; k++) { var on = !!(x.g && x.g.indexOf(k) >= 0); h += '<button type="button" class="tg' + (on ? ' on' : '') + '" data-a="tag" data-k="' + k + '" aria-pressed="' + on + '" aria-label="تصح في السؤال ' + k + '">' + k + '</button>'; } h += '</span>'; }
+    return h + '<small' + (t ? '' : ' hidden') + '>' + t + '</small></label>';
   }
+  /* ما يُفتح تحت السطر بزر النقاط: خانات زائدة، واللوح، وسبب كل إجابة */
+  function more(q) {
+    var b = function (a, t, g) { return '<button type="button" data-a="' + a + '"' + (g ? ' data-g="' + g + '"' : '') + '>' + t + '</button>'; }, h = '<div class="bs">' + b('add', '+ إجابة صحيحة', 'ok') + b('add', '+ إجابة غير صحيحة', 'no'); if (q.c) return h + (q.c.length < 4 ? b('addc', '+ سؤال آخر على الإجابات نفسها') : '') + '</div>';
+    h += (q.sb || has(q.b) ? '' : b('board', '+ آية أو حديث على اللوح')) + '</div>'; var L = ''; ['ok', 'no'].forEach(function (g) { q[g].forEach(function (x, j) { if (has(x.t) || has(x.w)) L += '<label class="why ' + g + '"><span>' + esc(CT.one(x.t)) + '</span><input data-p="' + g + '.' + j + '.w" value="' + esc(x.w) + '" placeholder="السبب: سطر قصير يظهر بعد الهبّة" autocomplete="off"></label>'; }); }); return h + (L ? '<div class="whys">' + L + '</div>' : '<p>اكتب الإجابات أولًا، ثم اكتب هنا سبب كل واحدة إن شئت.</p>');
+  }
+  function extra(q) { return q.ok.concat(q.no).some(function (x) { return has(x.w); }); }
   function card(i) {
-    var q = M[tab][i], nc = q.c ? q.c.length : 0, h = '<section class="q' + (q.bad ? ' bad' : '') + (fresh[i] ? ' new' : '') + '" data-i="' + i + '"><div class="n"><b>' + (i + 1) + '</b><button type="button" class="x" data-a="delq" title="احذف" aria-label="' + (nc > 1 ? 'احذف المجموعة ' : 'احذف السؤال ') + (i + 1) + '">×</button></div><div class="ask">';
-    if (tab === 'hard') {
-      q.c.forEach(function (c, j) { h += '<div class="cr"><label>' + (nc > 1 ? 'السؤال ' + (j + 1) : 'السؤال') + '</label><div class="r"><textarea rows="1" data-p="c.' + j + '" placeholder="استر: ركن من أركان الصلاة" aria-label="السؤال ' + (j + 1) + '">' + esc(c) + '</textarea>' + (nc > 1 ? '<button type="button" class="x" data-a="delc" data-k="' + j + '" aria-label="احذف السؤال ' + (j + 1) + '">×</button>' : '') + '</div></div>'; }); if (nc < 4) h += '<button type="button" class="more" data-a="addc">+ سؤال آخر على الإجابات نفسها</button>';
-    } else { h += '<label>السؤال</label><textarea rows="2" data-p="q" placeholder="اكتب السؤال هنا" aria-label="السؤال ' + (i + 1) + '">' + esc(q.q) + '</textarea>'; h += q.sb || has(q.b) ? '<label>آية أو حديث على اللوح</label><textarea rows="2" class="bd" data-p="b" aria-label="آية أو حديث على اللوح">' + esc(q.b) + '</textarea>' : '<button type="button" class="more" data-a="board">+ آية أو حديث على اللوح</button>'; }
-    h += '</div><div class="ans">'; [['ok', 'الإجابات الصحيحة', '+ إجابة صحيحة'], ['no', 'الإجابات غير الصحيحة', '+ إجابة غير صحيحة']].forEach(function (G) { h += '<div class="g ' + G[0] + '"><label>' + G[1] + '</label><div class="as' + (nc > 1 && G[0] === 'ok' ? ' tags' : '') + '">' + q[G[0]].map(function (x, j) { return answer(i, G[0], j, x, nc); }).join('') + '<button type="button" class="more" data-a="add" data-g="' + G[0] + '">' + G[2] + '</button></div></div>'; });
-    return h + '</div></section>';
+    var q = M[tab][i], nc = q.c ? q.c.length : 0, h = '<section class="q' + (q.bad ? ' bad' : '') + (fresh[i] ? ' new' : '') + (!q.c && q.ok.length < 4 && q.no.length < 4 ? ' one' : '') + '" data-i="' + i + '"><b class="n">' + (i + 1) + '</b><div class="ask">';
+    if (q.c) q.c.forEach(function (c, j) { h += '<label class="cr">' + (nc > 1 ? '<i>' + (j + 1) + '</i>' : '') + field('c.' + j, c, j ? 'سؤال آخر على الإجابات نفسها' : 'السؤال، مثل: ركن من أركان الصلاة', 'السؤال ' + (j + 1)) + (nc > 1 ? '<button type="button" class="x" data-a="delc" data-k="' + j + '" aria-label="احذف السؤال ' + (j + 1) + '">×</button>' : '') + '</label>'; });
+    else { h += '<label class="cr">' + field('q', q.q, 'اكتب السؤال هنا', 'السؤال ' + (i + 1)) + '</label>'; if (q.sb || has(q.b)) h += '<label class="cr">' + field('b', q.b, 'آية أو حديث على اللوح', 'آية أو حديث على اللوح', 'bd') + '</label>'; }
+    h += '</div><div class="ans">'; ['ok', 'no'].forEach(function (g) { h += '<div class="g ' + g + '">' + q[g].map(function (x, j) { return answer(g, j, x, nc); }).join('') + '</div>'; });
+    return h + '</div><div class="act"><button type="button" class="dots' + (extra(q) ? ' on' : '') + '" data-a="open" aria-expanded="' + !!q.op + '" title="السبب، والآية أو الحديث، وخانات أكثر" aria-label="السبب، والآية أو الحديث، وخانات أكثر"><u></u><u></u><u></u></button><button type="button" class="x" data-a="delq" title="احذف السؤال" aria-label="' + (nc > 1 ? 'احذف المجموعة ' : 'احذف السؤال ') + (i + 1) + '">×</button></div>' + (q.op ? '<div class="det">' + more(q) + '</div>' : '') + '</section>';
   }
+  /* الخانة تطول مع نصها فلا يُقطع منه شيء */
+  var auto = false; try { auto = window.CSS && CSS.supports('field-sizing', 'content'); } catch (e) { }
+  function grow(E) { if (auto) return; E = [].slice.call(E); E.forEach(function (e) { e.style.height = 'auto'; }); E.map(function (e) { return e.scrollHeight; }).forEach(function (h, i) { E[i].style.height = h ? h + 'px' : ''; }); }
   function tabs() { [].forEach.call($('qtabs').children, function (b) { var k = b.getAttribute('data-k'); b.className = k === tab ? 'on' : ''; b.setAttribute('aria-selected', k === tab); b.innerHTML = NAME[k] + ' <i>' + M[k].length + '</i>'; }); }
-  function render() { tabs(); $('qhint').textContent = HINT[tab]; $('qhint').hidden = !HINT[tab]; if (document.activeElement !== $('qtitle')) $('qtitle').value = M.title; list.innerHTML = M[tab].map(function (q, i) { return card(i); }).join('') || '<p class="none">لا أسئلة في هذا المستوى بعد. اضغط + لتضيف سؤالًا.</p>'; }
-  function redo(i, sel) { var o = list.children[i], d = document.createElement('div'); d.innerHTML = card(i); list.replaceChild(d.firstChild, o); if (sel) focus(list.children[i].querySelector(sel)); }
+  function render() { tabs(); $('qhint').textContent = HINT[tab]; $('qhint').hidden = !HINT[tab]; if (document.activeElement !== $('qtitle')) $('qtitle').value = M.title; list.innerHTML = M[tab].map(function (q, i) { return card(i); }).join('') || '<p class="none">لا أسئلة في هذا المستوى بعد. اضغط + لتضيف سؤالًا.</p>'; $('qcols').hidden = !M[tab].length; grow(list.querySelectorAll('textarea')); }
+  function redo(i, sel) { var o = list.children[i], d = document.createElement('div'); d.innerHTML = card(i); list.replaceChild(d.firstChild, o); grow(list.children[i].querySelectorAll('textarea')); if (sel) focus(list.children[i].querySelector(sel)); }
   function focus(e) { if (!e) return; e.focus(); if (e.scrollIntoView) e.scrollIntoView({ block: 'center' }); }
   function say(html, kind) { var m = $('qmsg'); m.hidden = !html; m.className = 'msg ' + (kind || ''); m.innerHTML = html || ''; }
 
   /* ـــ المسودة: ما تكتبه يُحفظ لحظة كتابته، فلا يضيع بإغلاق اللوحة أو الصفحة ـــ */
-  function plain() { return JSON.parse(JSON.stringify(M, function (k, v) { return k === 's' || k === 'sb' || k === 'bad' ? undefined : v; })); }
+  function plain() { return JSON.parse(JSON.stringify(M, function (k, v) { return k === 'op' || k === 'sb' || k === 'bad' ? undefined : v; })); }
   function touch(now) { clearTimeout(timer); warned = false; timer = setTimeout(keep, now ? 0 : 400); }
   function keep() { clearTimeout(timer); if (!M) return; P.set(dkey(), JSON.stringify(plain()) === was ? null : plain()); }
 
-  function blank(k) { return k === 'hard' ? { n: '', c: ['', ''], ok: [{ t: '', g: [1] }, { t: '', g: [1] }, { t: '', g: [2] }, { t: '', g: [2] }], no: [{ t: '' }, { t: '' }] } : { q: '', b: '', ok: [{ t: '', w: '' }, { t: '', w: '' }], no: [{ t: '', w: '' }, { t: '', w: '' }] }; }
+  function padded(m) { KS.forEach(function (k) { m[k].forEach(function (q) { pad(k, q); }); }); return m; }
+  function blank(k) { return pad(k, k === 'hard' ? { n: '', c: ['', ''], ok: [{ t: '', g: [1] }, { t: '', g: [1] }, { t: '', g: [2] }], no: [] } : { q: '', b: '', ok: [], no: [] }); }
   function empty(q) { return !has(q.q) && !has(q.b) && !(q.c || []).some(has) && !full(q.ok).length && !full(q.no).length; }
   /* ما ينقص السؤال حتى يُلعب، أو نص فارغ */
   function lack(k, q) {
@@ -48,12 +59,11 @@ MR.Teacher = function (game, flow) {
   }
 
   list.addEventListener('input', function (e) {
-    var s = e.target.closest('.q'), p = e.target.getAttribute('data-p'); if (!s || !p) return; var q = M[tab][+s.getAttribute('data-i')], v = e.target.value.replace(/\s*\n\s*/g, ' '), a = p.split('.'); if (a.length === 1) q[p] = v; else if (a[0] === 'c') q.c[+a[1]] = v; else { var x = q[a[0]][+a[1]]; x[a[2]] = v; var w = e.target.closest('.a'); if (a[2] === 't') { var m = w.querySelector('small'), t = tip(v); m.textContent = t; m.hidden = !t; } else w.querySelector('.y').className = 'y' + (has(v) ? ' on' : ''); } touch();
+    var s = e.target.closest('.q'), p = e.target.getAttribute('data-p'); if (!s || !p) return; var q = M[tab][+s.getAttribute('data-i')], v = e.target.value.replace(/\s*\n\s*/g, ' '), a = p.split('.'); if (a.length === 1) q[p] = v; else if (a[0] === 'c') q.c[+a[1]] = v; else { var x = q[a[0]][+a[1]]; x[a[2]] = v; if (a[2] === 't') { var m = e.target.closest('.a').querySelector('small'), t = tip(v), d = s.querySelector('.det'); m.textContent = t; m.hidden = !t; if (d) d.innerHTML = more(q); } s.querySelector('.dots').classList.toggle('on', !q.c && extra(q)); } if (e.target.tagName === 'TEXTAREA') grow([e.target]); touch();
   });
   list.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]'), s = e.target.closest('.q'); if (!b || !s) return; var i = +s.getAttribute('data-i'), q = M[tab][i], a = b.getAttribute('data-a'), w = b.closest('.a'), g = w ? w.getAttribute('data-g') : b.getAttribute('data-g'), j = w ? +w.getAttribute('data-j') : 0, k = +b.getAttribute('data-k');
-    if (a === 'add') add(i, g); if (a === 'del') { q[g].splice(j, 1); redo(i); }
-    if (a === 'why') { var x = q[g][j]; x.s = !x.s; redo(i, x.s ? '[data-p="' + g + '.' + j + '.w"]' : '[data-p="' + g + '.' + j + '.t"]'); }
+    e.preventDefault(); if (a === 'add') add(i, g); if (a === 'open') { q.op = !q.op; redo(i); }
     if (a === 'board') { q.sb = true; redo(i, '[data-p="b"]'); }
     if (a === 'tag') { var T = q[g][j].g || (q[g][j].g = []), at = T.indexOf(k); if (at < 0) T.push(k); else T.splice(at, 1); T.sort(); b.className = 'tg' + (at < 0 ? ' on' : ''); b.setAttribute('aria-pressed', at < 0); }
     if (a === 'addc') { q.c.push(''); redo(i, '[data-p="c.' + (q.c.length - 1) + '"]'); }
@@ -61,10 +71,10 @@ MR.Teacher = function (game, flow) {
     if (a === 'delq') { undo = { k: tab, i: i, q: q }; M[tab].splice(i, 1); fresh = {}; render(); say(empty(q) ? '' : 'حُذف السؤال ' + (i + 1) + '. <button type="button" data-m="undo">تراجع</button>'); }
     touch(true);
   });
-  function add(i, g) { var q = M[tab][i]; q[g].push(tab === 'hard' ? { t: '', g: g === 'ok' ? [1] : [] } : { t: '', w: '' }); redo(i, '[data-p="' + g + '.' + (q[g].length - 1) + '.t"]'); }
-  /* زر الإدخال ينقل إلى الخانة التالية، وفي آخر الإجابات يفتح خانة جديدة */
+  function add(i, g) { var q = M[tab][i]; q[g].push(spare(tab, g)); redo(i, '[data-p="' + g + '.' + (q[g].length - 1) + '.t"]'); }
+  /* زر الإدخال ينقل إلى الخانة التالية، ومن آخر خانة إلى السؤال التالي، ومن آخر سؤال يفتح سؤالًا جديدًا */
   list.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || e.isComposing) return; var p = e.target.getAttribute('data-p'), s = e.target.closest('.q'); if (!p) return; e.preventDefault(); var i = +s.getAttribute('data-i'), a = p.split('.'), q = M[tab][i]; if (a.length === 3 && +a[1] === q[a[0]].length - 1 && has(e.target.value)) { add(i, a[0]); touch(); return; } var F = [].slice.call(s.querySelectorAll('input,textarea')), n = F[F.indexOf(e.target) + 1]; if (n) focus(n);
+    if (e.key !== 'Enter' || e.isComposing || !e.target.getAttribute('data-p')) return; e.preventDefault(); var t = e.target.tagName, d = e.target.closest('.det'), F = [].slice.call((d || list).querySelectorAll(d ? 'input' : 'textarea')), n = F[F.indexOf(e.target) + 1]; if (n) focus(n); else if (!d && t === 'TEXTAREA' && !empty(M[tab][M[tab].length - 1])) $('qadd').onclick();
   });
   $('qtitle').addEventListener('input', function () { M.title = $('qtitle').value; touch(); });
   $('qtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tab = b.getAttribute('data-k'); fresh = {}; say(''); render(); body.scrollTop = 0; });
@@ -90,7 +100,7 @@ MR.Teacher = function (game, flow) {
     say('وجدتُ ' + (n === 1 ? 'سؤالًا واحدًا' : n === 2 ? 'سؤالين' : nq(n)) + ' في ' + esc(from) + '، ' + (at.length > 1 ? at.map(function (k) { return NAME[k] + ' ' + put[k].length; }).join('، ') : 'وتدخل في المستوى ' + { easy: 'السهل', medium: 'المتوسط', hard: 'الصعب' }[at[0]]) + '.' + (bad.length ? ' السطر الناقص يظهر بإطار أحمر لتكمله: ' + esc(bad.slice(0, 8).join('، ')) + (bad.length > 8 ? '…' : '') + '.' : '') + (long ? ' وفيها إجابات أطول من ست كلمات، فتصغر كتابتها على القناديل.' : '') + '<div class="bs"><button type="button" class="main" data-m="add">أضفها إلى القائمة</button><button type="button" data-m="rep">استبدل بها القائمة</button><button type="button" data-m="no">إلغاء</button></div>');
   }
   function insert(rep) {
-    var first = KS.filter(function (k) { return pend[k].length; })[0]; fresh = {}; KS.forEach(function (k) { if (!pend[k].length) return; var N = pend[k][0].c ? pend[k] : k === 'hard' ? groups(pend[k]) : pend[k].map(function (x) { var f = function (a) { return { t: a.t, w: a.why || a.w || '' }; }; return { q: x.q, b: x.board || x.b || '', ok: x.ok.map(f), no: x.no.map(f) }; }); N.forEach(function (q) { q.bad = !!lack(k, q); }); var A = rep ? [] : M[k].filter(function (q) { return !empty(q); }); if (k === first) N.forEach(function (q, i) { fresh[A.length + i] = 1; }); M[k] = A.concat(N); });
+    var first = KS.filter(function (k) { return pend[k].length; })[0]; fresh = {}; KS.forEach(function (k) { if (!pend[k].length) return; var N = pend[k][0].c ? pend[k] : k === 'hard' ? groups(pend[k]) : pend[k].map(function (x) { var f = function (a) { return { t: a.t, w: a.why || a.w || '' }; }; return { q: x.q, b: x.board || x.b || '', ok: x.ok.map(f), no: x.no.map(f) }; }); N.forEach(function (q) { pad(k, q); q.bad = !!lack(k, q); }); var A = rep ? [] : M[k].filter(function (q) { return !empty(q); }); if (k === first) N.forEach(function (q, i) { fresh[A.length + i] = 1; }); M[k] = A.concat(N); });
     pend = null; tab = first; say(''); render(); touch(true); var s = list.querySelector('.new'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' });
   }
   function file(f) {
@@ -123,7 +133,7 @@ MR.Teacher = function (game, flow) {
   function safe(t) { return t.replace(/\\/g, '').replace(/`/g, "'").replace(/\$\{/g, '{').replace(/<\/script/gi, ''); }
   function copyOfGame(t) {
     var d = document.documentElement.cloneNode(true), S = d.querySelectorAll('script'), done = false; t = safe(t); for (var i = 0; i < S.length && !done; i++) if (/^\s*(\/\*[\s\S]*?\*\/\s*)?MR\.QUESTIONS = `/.test(S[i].textContent)) { S[i].textContent = S[i].textContent.replace(/MR\.QUESTIONS = `[\s\S]*`;/, function () { return 'MR.QUESTIONS = `\n' + t + '\n`;'; }); done = true; }
-    if (!done) return null; var q = function (s) { return d.querySelector(s); }; ['#load', '#bar', '#gl', '#ui', '#turn', '#edit'].forEach(function (s) { var e = q(s); if (!e) return; e.removeAttribute('style'); if (s === '#gl' || s === '#ui' || s === '#turn') { e.removeAttribute('width'); e.removeAttribute('height'); } }); q('#load').className = ''; q('#edit').className = ''; q('#edit').setAttribute('hidden', ''); q('#qimp').setAttribute('hidden', ''); q('#qmsg').setAttribute('hidden', ''); ['#qlist', '#qmsg', '#qhint'].forEach(function (s) { q(s).textContent = ''; }); q('body').className = ''; return '<!DOCTYPE html>\n' + d.outerHTML;
+    if (!done) return null; var q = function (s) { return d.querySelector(s); }; ['#load', '#bar', '#gl', '#ui', '#turn', '#edit'].forEach(function (s) { var e = q(s); if (!e) return; e.removeAttribute('style'); if (s === '#gl' || s === '#ui' || s === '#turn') { e.removeAttribute('width'); e.removeAttribute('height'); } }); q('#load').className = ''; q('#edit').className = ''; q('#edit').setAttribute('hidden', ''); q('#qimp').setAttribute('hidden', ''); q('#qmsg').setAttribute('hidden', ''); ['#qlist', '#qmsg', '#qhint'].forEach(function (s) { q(s).textContent = ''; }); q('body').className = ''; var z = q('#qskin'); if (z) z.remove(); return '<!DOCTYPE html>\n' + d.outerHTML;
   }
   // التنزيل متاح في الموقع والملف المستقل، وتمنعه بعض صفحات العرض
   var alone = false; try { alone = window.top === window; } catch (e) { } var site = !MR.DATA; ['qfile', 'qout', 'qtpl'].forEach(function (k) { $(k).hidden = !alone; });
@@ -139,14 +149,19 @@ MR.Teacher = function (game, flow) {
   $('qorig').onclick = function () { load(ORIG); render(); touch(true); say('عادت الأسئلة الأصلية. اضغط «احفظ والعب» لاعتمادها.'); };
 
   /* ـــ الفتح والإغلاق، ومقاس الشاشة حين تظهر لوحة المفاتيح ـــ */
-  function load(t) { M = read(t); was = JSON.stringify(plain()); fresh = {}; }
+  /* خشب اللعبة ونحاسها وحجرها نفسها على اللوحة */
+  function skin() {
+    if ($('qskin')) return; var u = function (n) { return 'url("' + ((MR.DATA && MR.DATA['ui_' + n + '.png']) || 'assets/ui_' + n + '.png' + (MR.VER ? '?v=' + MR.VER : '')) + '")'; }, e = document.createElement('style'); e.id = 'qskin';
+    e.textContent = '#edit .sheet{border-image:' + u('board') + ' 112 fill stretch}#edit .cr{background-image:' + u('tablet') + '}#edit .a,#edit .g0{background-image:' + u('label') + '}#edit .n{background-image:' + u('button') + '}#edit button.main,#edit #qadd b{background-image:' + u('cta') + '}'; document.head.appendChild(e);
+  }
+  function load(t) { M = padded(read(t)); was = JSON.stringify(plain()); fresh = {}; }
   function open() {
-    load(saved()); var d = P.get(dkey()), back = d && d.easy && d.medium && d.hard; if (back) M = d; tab = M[tab].length || !KS.some(function (k) { return M[k].length; }) ? tab : KS.filter(function (k) { return M[k].length; })[0]; warned = false; pend = undo = null; $('qimp').hidden = true; say(''); box.hidden = false; game.modal = true; fit(); render(); body.scrollTop = 0;
+    load(saved()); var d = P.get(dkey()), back = d && d.easy && d.medium && d.hard; if (back) M = padded(d); tab = M[tab].length || !KS.some(function (k) { return M[k].length; }) ? tab : KS.filter(function (k) { return M[k].length; })[0]; warned = false; pend = undo = null; $('qimp').hidden = true; say(''); skin(); box.hidden = false; game.modal = true; fit(); render(); body.scrollTop = 0;
     if (back) say('هذه تعديلاتك الأخيرة، ولم تحفظها بعد. <button type="button" data-m="last">عد إلى ما حفظته</button>');
   }
   function close(done) { if (done !== true) keep(); M = null; box.hidden = true; game.modal = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
   var low = +(/[?&]edit=(\d+)/.exec(location.search) || [])[1]; // ?edit=360 : معاينة اللوحة على ارتفاع هاتف
-  function fit(e) { if (box.hidden) return; var v = window.visualViewport, z = v && v.scale < 1.05, h = low || (z ? v.height : window.innerHeight); box.style.height = h + 'px'; box.style.top = (z && !low ? v.offsetTop : 0) + 'px'; box.className = (h < 480 ? 'low' : '') + (h < 250 ? ' kbd' : '') + (window.innerWidth < 640 ? ' thin' : ''); var a = document.activeElement; if (!(e && e.type === 'scroll') && a && body.contains(a) && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' }); }
+  function fit(e) { if (box.hidden) return; var v = window.visualViewport, z = v && v.scale < 1.05, h = low || (z ? v.height : window.innerHeight); box.style.height = h + 'px'; box.style.top = (z && !low ? v.offsetTop : 0) + 'px'; box.className = (h < 480 ? 'low' : '') + (h < 250 ? ' kbd' : '') + (window.innerWidth < 640 ? ' thin' : window.innerWidth < 1060 ? ' mid' : ''); var a = document.activeElement; if (!(e && e.type === 'scroll') && a && body.contains(a) && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' }); if (!(e && e.type === 'scroll')) grow(list.querySelectorAll('textarea')); }
   window.addEventListener('resize', fit); if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
   window.addEventListener('pagehide', function () { if (M) keep(); });
   $('qclose').onclick = close; box.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); });
