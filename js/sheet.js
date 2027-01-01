@@ -53,12 +53,17 @@ MR.Sheet = (function () {
   function kind(c) { return /غير\s*(ال)?صحيح|خاط[ئي]|خط[أا]|wrong|incorrect|distract/i.test(c) ? 'no' : /لوح|آية|اية|الآيه|حديث|board/i.test(c) ? 'board' : /مستوى|level/i.test(c) ? 'level' : /صحيح|صواب|correct|^(ال)?(إجابة|اجابة|جواب)$/i.test(c) ? 'ok' : /خيار|اختيار|بديل|option|^answer\s*\d|^(ال)?(إجابة|اجابة)\s*\d|^[أابجدهـ]$|^[a-f]$/i.test(c) ? 'opt' : /سؤال|أسئلة|اسئلة|موقف|معيار|question/i.test(c) ? 'q' : ''; }
   function one(s) { return String(s === undefined || s === null ? '' : s).replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim(); }
   function many(s) { return String(s || '').split(/\s*(?:\r?\n|\||؛|;)\s*/).map(one).filter(Boolean).map(function (x) { var i = x.indexOf(' = '); return i < 0 ? { t: x, why: '' } : { t: one(x.slice(0, i)), why: one(x.slice(i + 3)) }; }).filter(function (x) { return x.t; }); }
-  function questions(rows) {
-    var R = { qs: [], bad: [], header: false }, at = -1, K = null, i; for (i = 0; i < rows.length; i++) if (rows[i].some(function (c) { return one(c); })) { at = i; break; } if (at < 0) return R;
+  /* أعمدة بلا عناوين: أول عمود فيه كلام هو السؤال (وما قبله فارغ أو ترقيم)، ثم الصحيحة، ثم غير الصحيحة */
+  function guess(rows) {
+    var n = 0, K = [], q = -1; rows.forEach(function (r) { n = Math.max(n, r.length); }); for (var j = 0; j < n; j++) { var V = rows.map(function (r) { return one(r[j]); }).filter(Boolean); if (!V.length) { K.push(''); continue; } if (q < 0) { var num = V.every(function (v) { return /^[\d٠-٩]{1,3}[.)\-]?$/.test(v); }); if (num && n > 1) { K.push(''); continue; } q = j; K.push('q'); } else K.push(K.indexOf('ok') < 0 ? 'ok' : 'no'); } return K;
+  }
+  function questions(rows, cols) {
+    var R = { qs: [], bad: [], header: false, cols: null }, at = -1, K = null, i; for (i = 0; i < rows.length; i++) if (rows[i].some(function (c) { return one(c); })) { at = i; break; } if (at < 0) return R;
     var H = rows[at].map(one), k = H.map(kind), sane = H.every(function (c) { return c.length < 40 && !/[؟?]/.test(c); }); if (sane && k.indexOf('q') >= 0 && H[k.indexOf('q')].length < 23 && k.filter(Boolean).length > 1) { K = k; R.header = true; for (i = 1; i < 60; i++) if (!K[i] && !H[i] && (K[i - 1] === 'no' || K[i - 1] === 'ok')) K[i] = K[i - 1]; }
+    if (!K) K = R.cols = cols || guess(rows);
     for (i = R.header ? at + 1 : at; i < rows.length; i++) {
       var r = rows[i]; if (!r.some(function (c) { return one(c); })) continue; var x = { q: '', board: '', level: '', ok: [], no: [], row: i + 1 }, opt = [], key = [];
-      r.forEach(function (c, j) { var g = K ? K[j] : j === 0 ? 'q' : j === 1 ? 'ok' : 'no'; if (g === 'q') x.q = x.q || one(c); else if (g === 'board') x.board = one(c); else if (g === 'level') x.level = one(c); else if (g === 'ok' && K && K.indexOf('opt') >= 0) key.push(one(c)); else if (g === 'ok' || g === 'no') x[g] = x[g].concat(many(c)); else if (g === 'opt') opt.push(one(c)); });
+      r.forEach(function (c, j) { var g = K[j]; if (g === 'q') x.q = x.q || one(c); else if (g === 'board') x.board = one(c); else if (g === 'level') x.level = one(c); else if (g === 'ok' && K.indexOf('opt') >= 0) key.push(one(c)); else if (g === 'ok' || g === 'no') x[g] = x[g].concat(many(c)); else if (g === 'opt') opt.push(one(c)); });
       if (opt.length) { // جدول اختيارات وعمود فيه رقم الصحيح أو حرفه أو نصه
         var want = key.join('،').split(/[،,;؛|\n]/).map(one).filter(Boolean), good = {}; want.forEach(function (w) { var n = -1; opt.forEach(function (o, j) { if (o && o === w) n = j; }); if (n < 0 && /^[\d٠-٩]$/.test(w)) n = '٠١٢٣٤٥٦٧٨٩'.indexOf(w) >= 0 ? '٠١٢٣٤٥٦٧٨٩'.indexOf(w) - 1 : +w - 1; if (n < 0) n = 'أبجده'.indexOf(w.replace(/[اإآ]/, 'أ').replace(/^هـ$/, 'ه')); if (n < 0 && /^[a-f]$/i.test(w)) n = w.toLowerCase().charCodeAt(0) - 97; if (n >= 0) good[n] = 1; }); opt.forEach(function (o, j) { if (o) x[good[j] ? 'ok' : 'no'].push({ t: o, why: '' }); });
       }
