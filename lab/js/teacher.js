@@ -29,7 +29,7 @@ MR.Teacher = function (game, flow) {
   }
   function extra(q) { return q.ok.concat(q.no).some(function (x) { return has(x.w); }); }
   function card(i) {
-    var q = M[tab][i], nc = q.c ? q.c.length : 0, h = '<section class="q' + (q.bad ? ' bad' : '') + (fresh[i] ? ' new' : '') + (q.op ? ' op' : '') + '" data-i="' + i + '"><b class="n">' + (i + 1) + '</b><div class="ask">';
+    var q = M[tab][i], nc = q.c ? q.c.length : 0, h = '<section class="q' + (q.bad ? ' bad' : '') + (fresh[i] ? ' new' : '') + (!q.c && q.ok.length < 4 && q.no.length < 4 ? ' one' : '') + '" data-i="' + i + '"><b class="n">' + (i + 1) + '</b><div class="ask">';
     if (q.c) q.c.forEach(function (c, j) { h += '<label class="cr">' + (nc > 1 ? '<i>' + (j + 1) + '</i>' : '') + field('c.' + j, c, j ? 'سؤال آخر على الإجابات نفسها' : 'السؤال، مثل: ركن من أركان الصلاة', 'السؤال ' + (j + 1)) + (nc > 1 ? '<button type="button" class="x" data-a="delc" data-k="' + j + '" aria-label="احذف السؤال ' + (j + 1) + '">×</button>' : '') + '</label>'; });
     else { h += '<label class="cr">' + field('q', q.q, 'اكتب السؤال هنا', 'السؤال ' + (i + 1)) + '</label>'; if (q.sb || has(q.b)) h += '<label class="cr">' + field('b', q.b, 'آية أو حديث على اللوح', 'آية أو حديث على اللوح', 'bd') + '</label>'; }
     h += '</div><div class="ans">'; ['ok', 'no'].forEach(function (g) { h += '<div class="g ' + g + '">' + q[g].map(function (x, j) { return answer(g, j, x, nc); }).join('') + '</div>'; });
