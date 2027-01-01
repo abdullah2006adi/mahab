@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<script src="grade.js"></script>
+<title>صراع الرياح</title>
+<meta name="claude:search" content="لعبة تعليمية تعمل في المتصفح لختام درس التربية الإسلامية. ليل في بلدة خليجية وقناديل عليها عبارات، يحرّك اللاعب كفًّا من زجاج ليستر العبارات الصحيحة ويترك الخاطئة للريح. مشاهد ثلاثية الأبعاد مضاءة بلهب حي. Arabic educational browser game: shelter the correct lamps from the wind.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="لعبة ختام درس التربية الإسلامية: استر الصحيح، واترك الخطأ للريح">
+<link rel="stylesheet" href="css/game.css?v=mycc8coz">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ui" role="application" aria-label="لعبة صراع الرياح" tabindex="0"></canvas>
+<div id="load"><div class="in"><div class="flame"><i></i></div><h1>صراع الرياح</h1><div class="track"><div id="bar"></div></div><p id="msg">تُضاء القناديل</p></div></div>
+<div id="wide"><div>وسّع النافذة لتتسع البلدة</div></div>
+<canvas id="turn" hidden role="img" aria-label="أدر هاتفك لتبدأ اللعب"></canvas>
+<div id="edit" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تعديل الأسئلة">
+<header><h2>تعديل الأسئلة</h2><div id="qtabs" role="tablist"><button type="button" role="tab" data-k="easy">سهل</button><button type="button" role="tab" data-k="medium">متوسط</button><button type="button" role="tab" data-k="hard">صعب</button></div><button type="button" id="qxl">إدراج من إكسل</button><button type="button" id="qclose" aria-label="إغلاق">×</button></header>
+<div id="qbody"><div id="qmsg" class="msg" role="status" hidden></div>
+<section id="qimp" hidden><h3>إدراج قائمة من إكسل</h3><div class="tb"><table><tr><th>السؤال</th><th class="ok">إجابة صحيحة</th><th class="ok">إجابة صحيحة</th><th class="no">إجابة غير صحيحة</th><th class="no">إجابة غير صحيحة</th></tr><tr><td>أيّها من أركان الإسلام؟</td><td>إقام الصلاة</td><td>حج البيت</td><td>الإيمان بالرسل</td><td>الإيمان بالكتب</td></tr></table></div>
+<p>سؤال في كل سطر، والعناوين فوق الأعمدة كما في المثال. وإن كان جدولك بلا عناوين: العمود الأول السؤال، والثاني الإجابة الصحيحة، وما بعدهما إجابات غير صحيحة.</p>
+<div class="bs"><button type="button" id="qpick" class="main">اختر ملف إكسل</button><button type="button" id="qtpl">نزّل جدولًا جاهزًا للتعبئة</button><button type="button" id="qimpx">إلغاء</button></div><input type="file" id="qfin" accept=".xlsx,.csv,.txt,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></section>
+<label class="les"><span>عنوان الدرس</span><input id="qtitle" autocomplete="off"></label><p id="qhint" hidden></p>
+<div id="qcols"><span></span><span>السؤال</span><span class="ok">الإجابات الصحيحة</span><span class="no">الإجابات غير الصحيحة</span><span></span></div><div id="qlist"></div>
+<section class="out"><p id="qwho"></p><div class="bs"><button type="button" id="qfile">نزّل ملف الأسئلة</button><button type="button" id="qout">نزّل القائمة ملف إكسل</button><button type="button" id="qcopy">انسخ القائمة</button><button type="button" id="qorig">أعد الأسئلة الأصلية</button></div></section></div>
+<footer><button type="button" id="qsave" class="main">احفظ والعب</button><button type="button" id="qadd" aria-label="أضف سؤالًا جديدًا"><b>+</b><span>سؤال جديد</span></button></footer>
+</div></div>
+<script src="js/platform.js?v=mycc8coz"></script>
+<script src="js/gl.js?v=mycc8coz"></script>
+<script src="js/scene.js?v=mycc8coz"></script>
+<script src="js/wind.js?v=mycc8coz"></script>
+<script src="js/fx.js?v=mycc8coz"></script>
+<script src="js/audio.js?v=mycc8coz"></script>
+<script src="js/content.js?v=mycc8coz"></script>
+<script src="js/sheet.js?v=mycc8coz"></script>
+<script src="js/ui.js?v=mycc8coz"></script>
+<script src="js/stage.js?v=mycc8coz"></script>
+<script src="js/gate.js?v=mycc8coz"></script>
+<script src="js/easy.js?v=mycc8coz"></script>
+<script src="js/spread.js?v=mycc8coz"></script>
+<script src="js/medium.js?v=mycc8coz"></script>
+<script src="js/storm.js?v=mycc8coz"></script>
+<script src="js/hard.js?v=mycc8coz"></script>
+<script src="js/opening.js?v=mycc8coz"></script>
+<script src="js/city.js?v=mycc8coz"></script>
+<script src="js/result.js?v=mycc8coz"></script>
+<script src="js/scenes.js?v=mycc8coz"></script>
+<script src="questions.js"></script>
+<script src="js/game.js?v=mycc8coz"></script>
+<script src="js/flow.js?v=mycc8coz"></script>
+<script src="js/teacher.js?v=mycc8coz"></script>
+<script src="js/turn.js?v=mycc8coz"></script>
+<script src="js/main.js?v=mycc8coz"></script>
+</body>
+</html>
