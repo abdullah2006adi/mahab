@@ -28,7 +28,7 @@ body.tall #wide { display: flex; }
 #turn[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .flame i { animation: none; } }
 /* لوحة «تعديل الأسئلة» */
-#edit { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; padding: 2vmin; background: rgba(4, 6, 14, .78); --gold: #ffd892; --line: rgba(255, 214, 150, .24); --ok: #9fd68a; --no: #ff9d84; }
+#edit { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; padding: 2vmin; background: rgba(4, 6, 14, .78); --gold: #ffd892; --line: rgba(255, 214, 150, .24); --ok: #9fd68a; --no: #ff9d84; color-scheme: dark; }
 #edit[hidden], #edit [hidden] { display: none !important; }
 .sheet { width: min(1180px, 100%); height: min(860px, 100%); min-height: 0; display: flex; flex-direction: column; color: #f6e6c9; background: linear-gradient(180deg, #241710, #170e0a); border: 2px solid #a8743a; border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 220, 160, .12); overflow: hidden; }
 .sheet button { min-height: 44px; padding: 6px 16px; font: 600 17px/1.35 "MR Text", "Segoe UI", Tahoma, sans-serif; color: #ffe6bd; background: rgba(255, 214, 150, .10); border: 1px solid rgba(255, 214, 150, .32); border-radius: 9px; cursor: pointer; touch-action: manipulation; }
@@ -38,8 +38,8 @@ body.tall #wide { display: flex; }
 .sheet h2 { font: 700 30px/1.25 "MR Title", "Segoe UI", sans-serif; color: var(--gold); white-space: nowrap; }
 #qtabs { display: flex; gap: 6px; margin-inline: auto; padding: 4px; background: rgba(0, 0, 0, .35); border-radius: 12px; }
 #qtabs button { border-color: transparent; background: none; min-width: 96px; white-space: nowrap; } #qtabs button.on { color: #241204; background: linear-gradient(180deg, #ffd894, #d99a45); } #qtabs i { font-style: normal; opacity: .7; font-size: .88em; }
-.sheet #qclose { width: 44px; padding: 0; font-size: 28px; line-height: 1; }
-#qbody { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
+.sheet > header > button { white-space: nowrap; flex: none; } .sheet #qclose { width: 44px; padding: 0; font-size: 28px; line-height: 1; }
+#qbody { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; scrollbar-color: #8a6234 transparent; }
 #qbody > * { flex: none; } .sheet p { font-size: 16px; line-height: 1.7; color: #dcc8a6; }
 .sheet input, .sheet textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; font: 600 17px/1.5 "MR Text", "Segoe UI", Tahoma, sans-serif; color: #fff3da; background: #0f0a08; border: 1px solid rgba(255, 214, 150, .28); border-radius: 9px; resize: none; -webkit-user-select: text; user-select: text; direction: rtl; field-sizing: content; }
 .sheet input::placeholder, .sheet textarea::placeholder { color: rgba(246, 230, 201, .36); } .sheet textarea.bd { font: 400 21px/1.8 "MR Quran", "MR Text", serif; }
@@ -53,21 +53,22 @@ body.tall #wide { display: flex; }
 /* سطر السؤال: رقمه، ثم خانته، وبجانبها الإجابات الصحيحة وتحتها غير الصحيحة */
 .q { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.9fr); gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 220, 160, .045); scroll-margin-top: 8px; }
 .q.new { border-color: rgba(255, 216, 146, .7); } .q.bad { border: 2px solid #ff7a5c; }
-.q .n { display: flex; flex-direction: column; align-items: center; justify-content: space-between; } .q .n b { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font: 700 19px/1 "MR Text", sans-serif; color: #241204; background: linear-gradient(180deg, #ffd894, #d99a45); }
+.q .n { display: flex; flex-direction: column; align-items: center; gap: 10px; } .q .n b { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font: 700 19px/1 "MR Text", sans-serif; color: #241204; background: linear-gradient(180deg, #ffd894, #d99a45); }
 .ask textarea { min-height: 76px; } .ask .cr textarea { min-height: 44px; } .ask .more, .cr { margin-top: 8px; } .ask .cr:first-child { margin-top: 0; } .ask textarea + label { margin-top: 8px; }
 .ans { display: grid; gap: 12px; } .g { padding: 10px 12px 12px; border-radius: 10px; border: 1px solid; } .g.ok { border-color: rgba(159, 214, 138, .38); background: rgba(120, 190, 90, .09); } .g.no { border-color: rgba(255, 157, 132, .34); background: rgba(220, 90, 50, .08); } .g.ok > label { color: var(--ok); } .g.no > label { color: var(--no); }
-.as { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px 12px; align-items: start; }
+.as { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px 12px; align-items: start; } .as.tags { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 .a { min-width: 0; } .r { display: flex; gap: 5px; align-items: center; } .a .w { margin-top: 5px; font-size: 16px; background: #1d130c; } .a small { display: block; margin-top: 3px; font-size: 14px; color: #ffc08f; }
 .sheet button.x { width: 38px; min-width: 38px; padding: 0; font-size: 22px; line-height: 1; color: #d9bf98; background: none; border-color: transparent; } .sheet button.x:hover { color: #fff; background: rgba(220, 90, 50, .35); }
-.sheet button.y { padding: 4px 9px; font-size: 14.5px; color: #cdb48d; background: none; border-color: rgba(255, 214, 150, .2); } .sheet button.y.on { color: #241204; background: #e3b468; }
+.sheet button.y { padding: 4px 9px; font-size: 14.5px; color: #cdb48d; background: none; border-color: rgba(255, 214, 150, .2); } .sheet button.y.on { color: var(--gold); background: rgba(255, 216, 146, .16); border-color: rgba(255, 216, 146, .6); }
 .sheet button.tg { width: 40px; min-width: 40px; padding: 0; } .sheet button.tg.on { color: #10240a; background: var(--ok); border-color: #d4f5c6; }
 .sheet button.more { justify-self: start; font-size: 15.5px; padding: 5px 12px; color: var(--gold); background: none; border-style: dashed; }
 .sheet > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--line); background: rgba(0, 0, 0, .22); }
 #qsave { min-width: 190px; font-size: 19px; } .sheet #qadd { display: flex; align-items: center; gap: 12px; padding: 3px 6px 3px 18px; border-radius: 999px; } #qadd b { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; font: 700 31px/1 "MR Text", "Segoe UI", sans-serif; color: #241204; background: linear-gradient(180deg, #ffd894, #d99a45); }
 /* الهاتف بالعرض: الارتفاع قليل، فتصغر الحواشي. ومع لوحة المفاتيح تبقى الخانات وحدها */
 #edit.low { padding: 0; } .low .sheet { border-radius: 0; border-width: 0; } .low .sheet > header { padding: 4px 10px; gap: 8px; } .low .sheet h2 { font-size: 21px; } .low #qtabs { padding: 2px; } .low #qtabs button { min-width: 74px; min-height: 38px; padding: 3px 10px; } .low .sheet > header > button { min-height: 40px; padding: 3px 12px; font-size: 16px; } .low .sheet > footer { padding: 4px 10px; } .low #qsave { min-height: 42px; padding: 3px 14px; } .low #qadd b { width: 36px; height: 36px; font-size: 27px; }
-.low #qbody { padding: 8px 10px 12px; gap: 10px; } .low .q { padding: 9px; gap: 9px; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.9fr); } .low .as { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 7px; } .low .g { padding: 7px 8px 8px; }
+.low #qbody { padding: 8px 10px 12px; gap: 10px; } .low .q { padding: 9px; gap: 9px; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.9fr); } .low .as { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 7px; } .low .as.tags { grid-template-columns: minmax(0, 1fr); } .low .g { padding: 7px 8px 8px; }
 .kbd .sheet > header, .kbd .sheet > footer { display: none; }
+@media (max-width: 860px) { .sheet h2 { font-size: 24px; } #qtabs button { min-width: 0; padding: 4px 11px; } .as.tags { grid-template-columns: minmax(0, 1fr); } }
 /* نافذة ضيقة: السؤال فوق إجاباته */
 .thin .sheet > header { flex-wrap: wrap; gap: 8px; padding: 8px 10px; } .thin #qtabs { order: 5; width: 100%; margin: 0; } .thin #qtabs button { flex: 1; min-width: 0; } .thin .sheet h2 { margin-inline-end: auto; font-size: 23px; } .thin .q { grid-template-columns: 1fr; } .thin .q .n { flex-direction: row; } .thin #qbody { padding: 10px; } .thin #qsave { min-width: 0; }
 @media (max-height: 480px) { #load h1 { font-size: 44px; } }
